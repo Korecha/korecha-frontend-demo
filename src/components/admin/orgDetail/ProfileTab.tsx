@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { createOrgCredentials } from '../../../api/admin'
+import { createOrgCredentials, updateOrganization } from '../../../api/admin'
 import { Alert } from '../../ui/Alert'
 import { Button } from '../../ui/Button'
 import { Card } from '../../ui/Card'
@@ -11,6 +11,7 @@ export function ProfileTab({ org, onRefresh }: { org: Organization; onRefresh: (
   const [error, setError] = useState('')
   const [credForm, setCredForm] = useState({ adminFullName: '', adminEmail: '', adminPassword: '' })
   const [creatingCreds, setCreatingCreds] = useState(false)
+  const [savingRoles, setSavingRoles] = useState(false)
 
   const handleCreateCredentials = async (e: FormEvent) => {
     e.preventDefault()
@@ -24,6 +25,22 @@ export function ProfileTab({ org, onRefresh }: { org: Organization; onRefresh: (
       setError(err instanceof Error ? err.message : 'Failed to create credentials')
     } finally {
       setCreatingCreds(false)
+    }
+  }
+
+  const shipping = org.isShippingLine === true || org.type === 'SHIPPING_LINE'
+  const fleet = org.isFleetManager === true || org.type === 'FLEET_MANAGER' || org.type === 'TRUCKING'
+
+  const saveRoles = async (next: { isShippingLine: boolean; isFleetManager: boolean }) => {
+    setSavingRoles(true)
+    setError('')
+    try {
+      await updateOrganization(org.id, next)
+      onRefresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update roles')
+    } finally {
+      setSavingRoles(false)
     }
   }
 
@@ -52,6 +69,33 @@ export function ProfileTab({ org, onRefresh }: { org: Organization; onRefresh: (
               <span className="text-sm font-medium text-slate-800">{value}</span>
             </div>
           ))}
+        </div>
+      </Card>
+
+      <Card className="mt-6 max-w-lg">
+        <h3 className="font-bold text-slate-900">Roles</h3>
+        <p className="mt-1 text-sm text-korecha-muted">
+          One organization can be a shipping line and a fleet manager. Ethio Shipping Line is both.
+        </p>
+        <div className="mt-4 space-y-3">
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={shipping}
+              disabled={savingRoles}
+              onChange={(e) => saveRoles({ isShippingLine: e.target.checked, isFleetManager: fleet })}
+            />
+            Shipping line
+          </label>
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={fleet}
+              disabled={savingRoles}
+              onChange={(e) => saveRoles({ isShippingLine: shipping, isFleetManager: e.target.checked })}
+            />
+            Fleet manager
+          </label>
         </div>
       </Card>
 

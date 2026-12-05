@@ -1,0 +1,105 @@
+import { useState } from 'react'
+import { Link, Navigate } from 'react-router-dom'
+import { getHomeRoute, useAuth } from '../../auth/AuthContext'
+
+type Intent = 'need-cargo' | 'move-cargo' | null
+type CustomerKind = 'trader' | 'organization' | null
+
+const choiceClass =
+  'rounded-xl border border-korecha-border px-4 py-3 text-left text-sm font-semibold text-slate-800 hover:bg-slate-50'
+
+export function RegisterGuidePage() {
+  const { user, loading } = useAuth()
+  const [intent, setIntent] = useState<Intent>(null)
+  const [customerKind, setCustomerKind] = useState<CustomerKind>(null)
+
+  if (!loading && user) {
+    return <Navigate to={getHomeRoute(user.role)} replace />
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-korecha-bg px-6 py-12">
+      <div className="w-full max-w-lg rounded-2xl border border-korecha-border bg-white p-8 shadow-xl shadow-blue-900/5">
+        <p className="text-xs font-semibold uppercase tracking-widest text-korecha-primary">
+          Create an account
+        </p>
+        <h1 className="mt-2 text-2xl font-bold text-slate-900">How will you use Korecha?</h1>
+        <p className="mt-1.5 text-sm text-korecha-muted">
+          Two questions, then the form for that account. You will not pick a service tier here.
+        </p>
+
+        <div className="mt-6 grid gap-2">
+          <button type="button" className={choiceClass} onClick={() => { setIntent('need-cargo'); setCustomerKind(null) }}>
+            I need cargo moved
+          </button>
+          <button type="button" className={choiceClass} onClick={() => { setIntent('move-cargo'); setCustomerKind(null) }}>
+            I move cargo
+          </button>
+        </div>
+
+        {intent === 'need-cargo' && (
+          <div className="mt-6">
+            <h2 className="text-sm font-semibold text-slate-900">Who is registering?</h2>
+            <div className="mt-3 grid gap-2">
+              <button type="button" className={choiceClass} onClick={() => setCustomerKind('trader')}>
+                A trader — an individual or a smaller firm
+              </button>
+              <button type="button" className={choiceClass} onClick={() => setCustomerKind('organization')}>
+                An organization — a company shipping as the company
+              </button>
+            </div>
+          </div>
+        )}
+
+        {intent === 'need-cargo' && customerKind === 'trader' && (
+          <div className="mt-6">
+            <h2 className="text-sm font-semibold text-slate-900">Import or export?</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Link to="/register/importer" className={choiceClass}>
+                Importer
+              </Link>
+              <Link to="/register/exporter" className={choiceClass}>
+                Exporter
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {intent === 'need-cargo' && customerKind === 'organization' && (
+          <div className="mt-6">
+            <Link to="/register/corporate" className={choiceClass}>
+              Continue as a corporate customer
+            </Link>
+          </div>
+        )}
+
+        {intent === 'move-cargo' && (
+          <div className="mt-6">
+            <h2 className="text-sm font-semibold text-slate-900">What do you do?</h2>
+            <div className="mt-3 grid gap-2">
+              <Link to="/register/driver" className={choiceClass}>
+                I drive
+              </Link>
+              <Link to="/register/fleet" className={choiceClass}>
+                I manage a fleet
+              </Link>
+              <Link to="/register/truck-owner" className={choiceClass}>
+                I own trucks
+              </Link>
+            </div>
+            <p className="mt-3 text-xs text-slate-500">
+              A fleet manager chooses a provider type once. An MTO license number is reviewed by
+              hand. It is not checked against a registry yet.
+            </p>
+          </div>
+        )}
+
+        <div className="mt-8">
+          <Link to="/login" className="text-sm font-semibold text-korecha-primary hover:underline">
+            Back to sign in
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}

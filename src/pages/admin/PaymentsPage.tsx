@@ -681,6 +681,12 @@ export default function PaymentsPage() {
                 <option value="REVERSE">Reverse</option>
               </Select>
             </Field>
+            {resolution === 'REVERSE' && typeof resolving.paymentId === 'object' && (
+              <p className="text-sm text-slate-600">
+                Refund gross: {formatEtb(resolving.paymentId.grossAmountEtb)}. The platform commission
+                is not kept.
+              </p>
+            )}
             <Field label="Notes (optional)">
               <Textarea
                 value={resolutionNotes}

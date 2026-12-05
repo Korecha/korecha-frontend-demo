@@ -37,6 +37,7 @@ import { OrgFleetOwnerDetailPage } from '../pages/org/OrgFleetOwnerDetailPage'
 import { OrgPricingPage } from '../pages/org/OrgPricingPage'
 import { OrgTruckTypesPage } from '../pages/org/OrgTruckTypesPage'
 import { OrgUsersPage } from '../pages/org/OrgUsersPage'
+import { RegisterGuidePage } from '../pages/register/RegisterGuidePage'
 import { RegisterDriverPage } from '../pages/register/RegisterDriverPage'
 import { RegisterFleetPage } from '../pages/register/RegisterFleetPage'
 import { RegisterImporterPage } from '../pages/register/RegisterImporterPage'
@@ -83,6 +84,7 @@ export function AppRoutes() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterGuidePage />} />
           <Route path="/register/driver" element={<RegisterDriverPage />} />
           <Route path="/register/fleet" element={<RegisterFleetPage />} />
           <Route path="/register/importer" element={<RegisterImporterPage />} />

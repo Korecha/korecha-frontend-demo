@@ -481,6 +481,8 @@ export interface PaymentDispute {
   raisedBy: string | { id: string; fullName: string; email: string }
   status: DisputeStatus
   resolution: DisputeResolution | null
+  /** Present after a REVERSE resolution. Always the payment gross. */
+  refundAmountEtb?: number | null
   resolutionNotes?: string
   resolvingAdmin?: string | { id: string; fullName: string; email: string } | null
   resolvedAt?: string | null
@@ -664,6 +666,8 @@ export interface Organization extends OrgFacets {
   id: string
   name: string
   type?: OrgType
+  isShippingLine?: boolean
+  isFleetManager?: boolean
   status: OrgStatus
   contactEmail?: string
   phone?: string

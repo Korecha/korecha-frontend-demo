@@ -12,7 +12,7 @@ import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
 import { Loading } from '../../components/ui/Loading'
 import { PillTabs } from '../../components/ui/Tabs'
-import type { Organization, OrgType } from '../../types'
+import type { Organization } from '../../types'
 
 export type OrgDetailTab =
   | 'overview'
@@ -43,19 +43,17 @@ const TAB_ORDER: OrgDetailTab[] = [
   'pricing',
 ]
 
-function visibleTabsFor(type?: OrgType): OrgDetailTab[] {
+function visibleTabsFor(org?: Pick<Organization, 'type' | 'isShippingLine' | 'isFleetManager'> | null): OrgDetailTab[] {
+  const type = org?.type
+  const shipping = org?.isShippingLine === true || type === 'SHIPPING_LINE'
+  const fleet = org?.isFleetManager === true || type === 'FLEET_MANAGER' || type === 'TRUCKING'
   return TAB_ORDER.filter((tab) => {
     if (tab === 'overview' || tab === 'profile' || tab === 'pricing') return true
-    if (tab === 'truck-owners') return type === 'FLEET_MANAGER' || type === 'TRUCKING'
-    if (tab === 'containers') return type === 'SHIPPING_LINE'
+    if (tab === 'truck-owners') return fleet
+    if (tab === 'containers') return shipping
     if (tab === 'load-postings') return type === 'IMPORTER' || type === 'EXPORTER'
     if (tab === 'shipments') {
-      return (
-        type === 'IMPORTER' ||
-        type === 'EXPORTER' ||
-        type === 'FLEET_MANAGER' ||
-        type === 'TRUCKING'
-      )
+      return type === 'IMPORTER' || type === 'EXPORTER' || fleet
     }
     return false
   })
@@ -78,7 +76,7 @@ export function OrganizationDetailPage() {
     loadOrg()
   }, [loadOrg])
 
-  const visibleTabs = useMemo(() => visibleTabsFor(org?.type), [org?.type])
+  const visibleTabs = useMemo(() => visibleTabsFor(org), [org])
 
   const tabParam = searchParams.get('tab')
   const tab: OrgDetailTab = visibleTabs.includes(tabParam as OrgDetailTab)
