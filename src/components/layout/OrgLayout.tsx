@@ -1,6 +1,14 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { TYPE_LABELS } from '../../utils/format'
+import {
+  SidebarFrame,
+  SidebarMenuButton,
+  sidebarContentClass,
+  sidebarHeaderClass,
+  sidebarMainClass,
+  useCollapsibleSidebar,
+} from './CollapsibleSidebar'
 
 const navItems = [
   {
@@ -63,6 +71,7 @@ function NavIcon({ d }: { d: string }) {
 export function OrgLayout() {
   const { user, organization, logout } = useAuth()
   const navigate = useNavigate()
+  const sidebar = useCollapsibleSidebar()
 
   const handleLogout = () => {
     logout()
@@ -71,7 +80,11 @@ export function OrgLayout() {
 
   return (
     <div className="flex min-h-screen bg-korecha-bg">
-      <aside className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-korecha-border bg-white shadow-sm">
+      <SidebarFrame
+        open={sidebar.open}
+        onClose={sidebar.close}
+        className="border-r border-korecha-border bg-white shadow-sm"
+      >
         <div className="border-b border-korecha-border px-6 py-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-korecha-primary text-white">
@@ -96,7 +109,7 @@ export function OrgLayout() {
         </div>
 
         <div className="relative min-h-0 flex-1">
-          <nav className="h-full space-y-1 overflow-y-auto px-3 py-5">
+          <nav className="h-full space-y-1 overflow-y-auto px-3 py-5" onClick={sidebar.close}>
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -124,14 +137,16 @@ export function OrgLayout() {
             <p className="truncate text-xs text-korecha-muted">{user?.email}</p>
           </div>
         </div>
-      </aside>
+      </SidebarFrame>
 
-      <main className="ml-64 flex-1">
-        <div className="sticky top-0 z-20 flex justify-end border-b border-korecha-border bg-white/90 px-8 py-3 backdrop-blur">
+      <main className={sidebarMainClass}>
+        <div className={`${sidebarHeaderClass} justify-between`}>
+          <SidebarMenuButton onClick={sidebar.toggle} />
           <button
             type="button"
             onClick={handleLogout}
-            className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-korecha-primary transition hover:bg-blue-50"
+            aria-label="Sign out"
+            className="ml-auto flex shrink-0 items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-korecha-primary transition hover:bg-blue-50 sm:px-3"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -141,10 +156,10 @@ export function OrgLayout() {
                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
               />
             </svg>
-            Sign out
+            <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
-        <div className="min-h-screen px-8 py-8 lg:px-10">
+        <div className={sidebarContentClass}>
           <Outlet />
         </div>
       </main>

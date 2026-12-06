@@ -2,6 +2,14 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { ApprovalBanner } from '../ui/ApprovalBanner'
 import type { TruckOwnerProfile } from '../../types'
+import {
+  SidebarFrame,
+  SidebarMenuButton,
+  sidebarContentClass,
+  sidebarHeaderClass,
+  sidebarMainClass,
+  useCollapsibleSidebar,
+} from './CollapsibleSidebar'
 
 const navItems = [
   { to: '/truck-owner', label: 'Overview', end: true },
@@ -14,6 +22,7 @@ const navItems = [
 export function TruckOwnerLayout() {
   const { user, organization, logout, memberProfile } = useAuth()
   const navigate = useNavigate()
+  const sidebar = useCollapsibleSidebar()
   const displayName =
     memberProfile?.type === 'truckOwner'
       ? (memberProfile.profile as TruckOwnerProfile).displayName
@@ -21,7 +30,11 @@ export function TruckOwnerLayout() {
 
   return (
     <div className="flex min-h-screen bg-korecha-bg">
-      <aside className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-korecha-border bg-white shadow-sm">
+      <SidebarFrame
+        open={sidebar.open}
+        onClose={sidebar.close}
+        className="border-r border-korecha-border bg-white shadow-sm"
+      >
         <div className="border-b border-korecha-border px-6 py-6">
           <h1 className="truncate text-base font-bold text-slate-900">
             {displayName || user?.fullName || 'Truck Owner'}
@@ -30,7 +43,7 @@ export function TruckOwnerLayout() {
             {organization?.name || 'Independent'}
           </p>
         </div>
-        <nav className="flex-1 space-y-1 px-3 py-5">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5" onClick={sidebar.close}>
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -48,21 +61,35 @@ export function TruckOwnerLayout() {
         </nav>
         <div className="border-t border-korecha-border p-4">
           <p className="truncate text-sm font-semibold text-slate-900">{user?.fullName}</p>
+        </div>
+      </SidebarFrame>
+      <main className={sidebarMainClass}>
+        <div className={`${sidebarHeaderClass} justify-between`}>
+          <SidebarMenuButton onClick={sidebar.toggle} />
           <button
             type="button"
             onClick={() => {
               logout()
               navigate('/login')
             }}
-            className="mt-2 text-xs font-medium text-korecha-primary hover:underline"
+            aria-label="Sign out"
+            className="ml-auto flex shrink-0 items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-korecha-primary transition hover:bg-blue-50 sm:px-3"
           >
-            Sign out
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.75}
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+              />
+            </svg>
+            <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
-      </aside>
-      <main className="ml-64 flex-1 px-8 py-8">
-        <ApprovalBanner />
-        <Outlet />
+        <div className={sidebarContentClass}>
+          <ApprovalBanner />
+          <Outlet />
+        </div>
       </main>
     </div>
   )

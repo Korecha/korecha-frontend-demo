@@ -82,7 +82,7 @@ export function AdminCorridorMap({ containers, locations }: AdminCorridorMapProp
         </div>
       </div>
 
-      <div className="h-[420px]">
+      <div className="h-[280px] w-full overflow-hidden sm:h-[420px]">
         <MapContainer center={CORRIDOR_CENTER} zoom={CORRIDOR_ZOOM} className="h-full w-full" scrollWheelZoom>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'

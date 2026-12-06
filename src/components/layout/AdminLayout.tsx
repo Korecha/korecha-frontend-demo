@@ -1,6 +1,14 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { AdminGlobalSearch } from '../admin/AdminGlobalSearch'
+import {
+  SidebarFrame,
+  SidebarMenuButton,
+  sidebarContentClass,
+  sidebarHeaderClass,
+  sidebarMainClass,
+  useCollapsibleSidebar,
+} from './CollapsibleSidebar'
 
 const navItems = [
   {
@@ -63,6 +71,7 @@ function NavIcon({ d }: { d: string }) {
 export function AdminLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const sidebar = useCollapsibleSidebar()
 
   const handleLogout = () => {
     logout()
@@ -71,7 +80,11 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-screen bg-korecha-bg">
-      <aside className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col bg-gradient-to-b from-korecha-navy via-korecha-navy-light to-blue-800 shadow-xl shadow-blue-900/20">
+      <SidebarFrame
+        open={sidebar.open}
+        onClose={sidebar.close}
+        className="bg-gradient-to-b from-korecha-navy via-korecha-navy-light to-blue-800 shadow-xl shadow-blue-900/20"
+      >
         <div className="border-b border-white/10 px-6 py-7">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
@@ -97,7 +110,10 @@ export function AdminLayout() {
         </div>
 
         <div className="relative min-h-0 flex-1">
-          <nav className="sidebar-nav-scroll h-full space-y-1 overflow-y-auto px-3 py-5">
+          <nav
+            className="sidebar-nav-scroll h-full space-y-1 overflow-y-auto px-3 py-5"
+            onClick={sidebar.close}
+          >
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -131,15 +147,19 @@ export function AdminLayout() {
             </div>
           </div>
         </div>
-      </aside>
+      </SidebarFrame>
 
-      <main className="ml-64 flex-1">
-        <div className="sticky top-0 z-20 flex justify-between border-b border-korecha-border bg-white/90 px-8 py-3 backdrop-blur">
-          <AdminGlobalSearch />
+      <main className={sidebarMainClass}>
+        <div className={sidebarHeaderClass}>
+          <SidebarMenuButton onClick={sidebar.toggle} />
+          <div className="min-w-0 flex-1">
+            <AdminGlobalSearch />
+          </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            aria-label="Sign out"
+            className="flex shrink-0 items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:px-3"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -149,10 +169,10 @@ export function AdminLayout() {
                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
               />
             </svg>
-            Sign out
+            <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
-        <div className="min-h-screen px-8 py-8 lg:px-10">
+        <div className={sidebarContentClass}>
           <Outlet />
         </div>
       </main>

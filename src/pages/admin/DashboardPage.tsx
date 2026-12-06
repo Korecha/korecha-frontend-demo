@@ -172,7 +172,7 @@ export function DashboardPage() {
         title="Dashboard"
         description="Ethiopia logistics corridor overview"
         action={
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <LinkButton to="/admin/organizations" variant="primary">
               + New Organization
             </LinkButton>
