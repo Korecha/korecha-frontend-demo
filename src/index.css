@@ -117,6 +117,74 @@ body {
   background: rgba(255, 255, 255, 0.4);
 }
 
+/* Importer job map — pins and corridor hubs */
+.job-map-pin {
+  position: relative;
+  width: 28px;
+  height: 28px;
+}
+
+.job-map-pin span {
+  position: absolute;
+  inset: 5px;
+  border-radius: 9999px;
+  border: 3px solid white;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+}
+
+.job-map-pin-pickup span {
+  background: #2563eb;
+}
+
+.job-map-pin-delivery span {
+  background: #f59e0b;
+}
+
+.job-map-pin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  animation: job-map-pulse 2s ease-out infinite;
+}
+
+.job-map-pin-pickup::after {
+  background: rgba(37, 99, 235, 0.35);
+}
+
+.job-map-pin-delivery::after {
+  background: rgba(245, 158, 11, 0.35);
+}
+
+@keyframes job-map-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.job-map-hub {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #cbd5e1;
+  border: 2px solid white;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  transform: rotate(45deg);
+}
+
+.job-map-hub-port {
+  background: #0ea5e9;
+}
+
 /* Create-account ocean: sky shifts, wave bands drift and bob. */
 .ocean-sky {
   background:

@@ -10,6 +10,7 @@ import {
   type NearbyAvailabilityPosting,
 } from '../../api/importer'
 import { isApproved, useAuth } from '../../auth/AuthContext'
+import { JobLocationPicker } from '../../components/importer/JobLocationPicker'
 import { JobPricingCard } from '../../components/importer/JobPricingCard'
 import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
@@ -56,6 +57,8 @@ export function ImporterNewJobPage() {
   const [priceLoading, setPriceLoading] = useState(false)
   const [nearbyAvailability, setNearbyAvailability] = useState<NearbyAvailabilityPosting[]>([])
   const [nearbyLoading, setNearbyLoading] = useState(false)
+  const [mapFocus, setMapFocus] = useState<'pickup' | 'delivery'>('pickup')
+  const [mapNote, setMapNote] = useState<string | null>(null)
 
   useEffect(() => {
     if (!canUseJobs) return
@@ -83,6 +86,33 @@ export function ImporterNewJobPage() {
     form.quantity >= 1
 
   const modePreview = deriveShipmentModePreview(form.fxFinanced, form.bankPermitNo)
+
+  const pickupPoint =
+    pickupLocation?.coordinates?.lat != null && pickupLocation.coordinates.lng != null
+      ? {
+          label: pickupLocation.name,
+          coordinates: pickupLocation.coordinates,
+          locationId: pickupLocation.id,
+        }
+      : null
+  const deliveryPoint =
+    deliveryLocation?.coordinates?.lat != null && deliveryLocation.coordinates.lng != null
+      ? {
+          label: deliveryLocation.name,
+          coordinates: deliveryLocation.coordinates,
+          locationId: deliveryLocation.id,
+        }
+      : null
+
+  const handleMapLocationPicked = (mode: 'pickup' | 'delivery', loc: Location) => {
+    setMapNote(null)
+    if (mode === 'pickup') {
+      setForm((f) => ({ ...f, pickupLocationId: loc.id, pickupGateId: '' }))
+      setMapFocus('delivery')
+    } else {
+      setForm((f) => ({ ...f, deliveryLocationId: loc.id, deliveryGateId: '' }))
+    }
+  }
 
   useEffect(() => {
     if (!pickupLocation?.coordinates) {
@@ -286,23 +316,51 @@ export function ImporterNewJobPage() {
           </span>
         </div>
 
+        <div className="space-y-3">
+          <div>
+            <p className="text-sm font-semibold text-slate-900">Corridor map</p>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Pick pickup and delivery on the map, or use search below — ports and dry ports are highlighted.
+            </p>
+          </div>
+          {mapNote && (
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 ring-1 ring-amber-200">
+              {mapNote}
+            </p>
+          )}
+          <JobLocationPicker
+            pickup={pickupPoint}
+            delivery={deliveryPoint}
+            activeMode={mapFocus}
+            onModeChange={setMapFocus}
+            onLocationPicked={handleMapLocationPicked}
+            onSnapNote={setMapNote}
+            presetLocations={locations}
+          />
+        </div>
+
+        <h3 className="text-sm font-semibold text-slate-800">Search by name</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <LocationAutocomplete
             label="Pickup location"
             value={form.pickupLocationId}
             locations={locations}
-            onChange={(pickupLocationId) =>
+            onChange={(pickupLocationId) => {
               setForm({ ...form, pickupLocationId, pickupGateId: '' })
-            }
+              setMapFocus('pickup')
+              setMapNote(null)
+            }}
             required
           />
           <LocationAutocomplete
             label="Delivery location"
             value={form.deliveryLocationId}
             locations={locations}
-            onChange={(deliveryLocationId) =>
+            onChange={(deliveryLocationId) => {
               setForm({ ...form, deliveryLocationId, deliveryGateId: '' })
-            }
+              setMapFocus('delivery')
+              setMapNote(null)
+            }}
             required
           />
         </div>
