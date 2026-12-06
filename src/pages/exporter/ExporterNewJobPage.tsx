@@ -17,11 +17,16 @@ import { Button } from '../../components/ui/Button'
 import { Field, Input, Select } from '../../components/ui/Input'
 import { LocationAutocomplete } from '../../components/ui/LocationAutocomplete'
 import { refName } from '../../utils/format'
+import {
+  gateIdsAfterDeliveryLocationChange,
+  gateIdsAfterPickupLocationChange,
+  gatesForLocation,
+  useAutoDefaultGateEntrances,
+} from '../../utils/gateEntrances'
 import type { GateEntrance, ItemType, Location, MatchingMode, ShipmentMode } from '../../types'
 
-function deriveShipmentModePreview(fxFinanced: boolean, bankPermitNo: string): ShipmentMode {
-  if (fxFinanced && bankPermitNo.trim().length > 0) return 'MULTIMODAL'
-  return 'UNIMODAL'
+function deriveShipmentModePreview(fxFinanced: boolean): ShipmentMode {
+  return fxFinanced ? 'MULTIMODAL' : 'UNIMODAL'
 }
 
 function linkedJobIdOf(linked: string | { id: string } | null | undefined): string | null {
@@ -72,14 +77,10 @@ export function ExporterNewJobPage() {
 
   const pickupLocation = locations.find((loc) => loc.id === form.pickupLocationId)
   const deliveryLocation = locations.find((loc) => loc.id === form.deliveryLocationId)
-  const pickupGates = gates.filter((gate) => {
-    const locId = typeof gate.locationId === 'object' ? gate.locationId?.id : gate.locationId
-    return !locId || locId === form.pickupLocationId
-  })
-  const deliveryGates = gates.filter((gate) => {
-    const locId = typeof gate.locationId === 'object' ? gate.locationId?.id : gate.locationId
-    return !locId || locId === form.deliveryLocationId
-  })
+  const pickupGates = gatesForLocation(gates, form.pickupLocationId)
+  const deliveryGates = gatesForLocation(gates, form.deliveryLocationId)
+
+  useAutoDefaultGateEntrances(gates, form.pickupLocationId, form.deliveryLocationId, setForm)
 
   const canPreview =
     form.pickupLocationId &&
@@ -88,7 +89,7 @@ export function ExporterNewJobPage() {
     form.deliveryGateId &&
     form.quantity >= 1
 
-  const modePreview = deriveShipmentModePreview(form.fxFinanced, form.bankPermitNo)
+  const modePreview = deriveShipmentModePreview(form.fxFinanced)
 
   useEffect(() => {
     let cancelled = false
@@ -306,7 +307,9 @@ export function ExporterNewJobPage() {
           <Badge status={modePreview} />
           <span className="text-xs text-slate-500">
             {modePreview === 'MULTIMODAL'
-              ? 'FX financed with bank permit → multimodal fleets (MTO)'
+              ? form.bankPermitNo.trim()
+                ? 'FX financed with bank permit → multimodal fleets (MTO)'
+                : 'FX financed → multimodal (bank permit required to post)'
               : 'Unimodal matching'}
           </span>
         </div>
@@ -317,7 +320,10 @@ export function ExporterNewJobPage() {
             value={form.pickupLocationId}
             locations={locations}
             onChange={(pickupLocationId) =>
-              setForm({ ...form, pickupLocationId, pickupGateId: '' })
+              setForm((f) => ({
+                ...f,
+                ...gateIdsAfterPickupLocationChange(gates, pickupLocationId),
+              }))
             }
             required
           />
@@ -326,7 +332,10 @@ export function ExporterNewJobPage() {
             value={form.deliveryLocationId}
             locations={locations}
             onChange={(deliveryLocationId) =>
-              setForm({ ...form, deliveryLocationId, deliveryGateId: '' })
+              setForm((f) => ({
+                ...f,
+                ...gateIdsAfterDeliveryLocationChange(gates, deliveryLocationId),
+              }))
             }
             required
           />

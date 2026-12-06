@@ -18,11 +18,16 @@ import { Button } from '../../components/ui/Button'
 import { Field, Input, Select } from '../../components/ui/Input'
 import { LocationAutocomplete } from '../../components/ui/LocationAutocomplete'
 import { refName } from '../../utils/format'
+import {
+  gateIdsAfterDeliveryLocationChange,
+  gateIdsAfterPickupLocationChange,
+  gatesForLocation,
+  useAutoDefaultGateEntrances,
+} from '../../utils/gateEntrances'
 import type { GateEntrance, ItemType, Location, MatchingMode, ShipmentMode } from '../../types'
 
-function deriveShipmentModePreview(fxFinanced: boolean, bankPermitNo: string): ShipmentMode {
-  if (fxFinanced && bankPermitNo.trim().length > 0) return 'MULTIMODAL'
-  return 'UNIMODAL'
+function deriveShipmentModePreview(fxFinanced: boolean): ShipmentMode {
+  return fxFinanced ? 'MULTIMODAL' : 'UNIMODAL'
 }
 
 function linkedJobIdOf(linked: string | { id: string } | null | undefined): string | null {
@@ -64,19 +69,17 @@ export function ImporterNewJobPage() {
     if (!canUseJobs) return
     listImporterItemTypes().then((r) => setItemTypes(r.data)).catch(() => {})
     listImporterLocations().then((r) => setLocations(r.data)).catch(() => {})
-    listImporterGateEntrances().then((r) => setGates(r.data)).catch(() => {})
+    listImporterGateEntrances()
+      .then((r) => setGates(r.data))
+      .catch(() => setError('Could not load gate entrances for your organization'))
   }, [canUseJobs])
 
   const pickupLocation = locations.find((loc) => loc.id === form.pickupLocationId)
   const deliveryLocation = locations.find((loc) => loc.id === form.deliveryLocationId)
-  const pickupGates = gates.filter((gate) => {
-    const locId = typeof gate.locationId === 'object' ? gate.locationId?.id : gate.locationId
-    return !locId || locId === form.pickupLocationId
-  })
-  const deliveryGates = gates.filter((gate) => {
-    const locId = typeof gate.locationId === 'object' ? gate.locationId?.id : gate.locationId
-    return !locId || locId === form.deliveryLocationId
-  })
+  const pickupGates = gatesForLocation(gates, form.pickupLocationId)
+  const deliveryGates = gatesForLocation(gates, form.deliveryLocationId)
+
+  useAutoDefaultGateEntrances(gates, form.pickupLocationId, form.deliveryLocationId, setForm)
 
   const canPreview =
     form.pickupLocationId &&
@@ -85,7 +88,7 @@ export function ImporterNewJobPage() {
     form.deliveryGateId &&
     form.quantity >= 1
 
-  const modePreview = deriveShipmentModePreview(form.fxFinanced, form.bankPermitNo)
+  const modePreview = deriveShipmentModePreview(form.fxFinanced)
 
   const pickupPoint =
     pickupLocation?.coordinates?.lat != null && pickupLocation.coordinates.lng != null
@@ -107,10 +110,16 @@ export function ImporterNewJobPage() {
   const handleMapLocationPicked = (mode: 'pickup' | 'delivery', loc: Location) => {
     setMapNote(null)
     if (mode === 'pickup') {
-      setForm((f) => ({ ...f, pickupLocationId: loc.id, pickupGateId: '' }))
+      setForm((f) => ({
+        ...f,
+        ...gateIdsAfterPickupLocationChange(gates, loc.id),
+      }))
       setMapFocus('delivery')
     } else {
-      setForm((f) => ({ ...f, deliveryLocationId: loc.id, deliveryGateId: '' }))
+      setForm((f) => ({
+        ...f,
+        ...gateIdsAfterDeliveryLocationChange(gates, loc.id),
+      }))
     }
   }
 
@@ -311,7 +320,9 @@ export function ImporterNewJobPage() {
           <Badge status={modePreview} />
           <span className="text-xs text-slate-500">
             {modePreview === 'MULTIMODAL'
-              ? 'FX financed with bank permit → multimodal fleets (MTO)'
+              ? form.bankPermitNo.trim()
+                ? 'FX financed with bank permit → multimodal fleets (MTO)'
+                : 'FX financed → multimodal (bank permit required to post)'
               : 'Unimodal matching'}
           </span>
         </div>
@@ -346,7 +357,10 @@ export function ImporterNewJobPage() {
             value={form.pickupLocationId}
             locations={locations}
             onChange={(pickupLocationId) => {
-              setForm({ ...form, pickupLocationId, pickupGateId: '' })
+              setForm((f) => ({
+                ...f,
+                ...gateIdsAfterPickupLocationChange(gates, pickupLocationId),
+              }))
               setMapFocus('pickup')
               setMapNote(null)
             }}
@@ -357,7 +371,10 @@ export function ImporterNewJobPage() {
             value={form.deliveryLocationId}
             locations={locations}
             onChange={(deliveryLocationId) => {
-              setForm({ ...form, deliveryLocationId, deliveryGateId: '' })
+              setForm((f) => ({
+                ...f,
+                ...gateIdsAfterDeliveryLocationChange(gates, deliveryLocationId),
+              }))
               setMapFocus('delivery')
               setMapNote(null)
             }}

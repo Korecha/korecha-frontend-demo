@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { ApiRequestError } from '../../api/client'
 import { registerImporter } from '../../api/register'
 import { getHomeRoute, useAuth } from '../../auth/AuthContext'
@@ -7,7 +7,11 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Field, Input, PasswordInput } from '../../components/ui/Input'
 import { OceanBackdrop } from '../../components/register/OceanBackdrop'
-import { PageHeader } from '../../components/ui/PageHeader'
+import {
+  RegisterGlassPanel,
+  RegisterOceanHeader,
+  RegisterSignInFooter,
+} from '../../components/register/RegisterOceanChrome'
 
 export function RegisterImporterPage() {
   const navigate = useNavigate()
@@ -51,11 +55,11 @@ export function RegisterImporterPage() {
     <OceanBackdrop>
     <div className="min-h-screen px-6 py-10">
       <div className="mx-auto max-w-2xl">
-        <PageHeader
+        <RegisterOceanHeader
           title="Importer Registration"
           description="Register as an independent importer. A platform admin will review your documents before you can use the portal."
         />
-        <div className="mt-6 rounded-2xl border bg-white p-8 shadow-sm">
+        <RegisterGlassPanel>
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && <Alert>{error}</Alert>}
             <Field label="Company name">
@@ -115,12 +119,8 @@ export function RegisterImporterPage() {
               {submitting ? 'Submitting...' : 'Submit application'}
             </Button>
           </form>
-          <p className="mt-4 text-center text-sm text-slate-500">
-            <Link to="/login" className="font-medium text-emerald-600">
-              Sign in
-            </Link>
-          </p>
-        </div>
+          <RegisterSignInFooter />
+        </RegisterGlassPanel>
       </div>
     </div>
     </OceanBackdrop>

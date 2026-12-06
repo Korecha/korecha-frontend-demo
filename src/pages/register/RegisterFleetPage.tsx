@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { ApiRequestError } from '../../api/client'
 import { listPublicOrganizations } from '../../api/public'
 import { registerFleet } from '../../api/register'
@@ -8,7 +8,11 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Field, Input, PasswordInput, Select } from '../../components/ui/Input'
 import { OceanBackdrop } from '../../components/register/OceanBackdrop'
-import { PageHeader } from '../../components/ui/PageHeader'
+import {
+  RegisterGlassPanel,
+  RegisterOceanHeader,
+  RegisterSignInFooter,
+} from '../../components/register/RegisterOceanChrome'
 import type { FleetProviderType, Organization } from '../../types'
 import { PROVIDER_TYPE_LABELS } from '../../utils/format'
 
@@ -68,11 +72,11 @@ export function RegisterFleetPage() {
     <OceanBackdrop>
     <div className="min-h-screen px-6 py-10">
       <div className="mx-auto max-w-2xl">
-        <PageHeader
+        <RegisterOceanHeader
           title="Fleet Owner Registration"
           description="Register your fleet and manage drivers and trucks"
         />
-        <div className="mt-6 rounded-2xl border border-korecha-border bg-white p-8 shadow-sm">
+        <RegisterGlassPanel>
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && <Alert>{error}</Alert>}
             <Field label="Organization">
@@ -165,13 +169,8 @@ export function RegisterFleetPage() {
               {submitting ? 'Submitting...' : 'Submit Application'}
             </Button>
           </form>
-          <p className="mt-4 text-center text-sm text-korecha-muted">
-            Already have an account?{' '}
-            <Link to="/login" className="font-medium text-korecha-primary hover:underline">
-              Sign in
-            </Link>
-          </p>
-        </div>
+          <RegisterSignInFooter hint="Already have an account?" />
+        </RegisterGlassPanel>
       </div>
     </div>
     </OceanBackdrop>

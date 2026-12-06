@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { getHomeRoute, useAuth } from '../../auth/AuthContext'
 import { OceanBackdrop } from '../../components/register/OceanBackdrop'
+import { RegisterGlassPanel } from '../../components/register/RegisterOceanChrome'
 
 type Intent = 'need-cargo' | 'move-cargo' | null
 type CustomerKind = 'trader' | 'organization' | null
@@ -21,7 +22,7 @@ export function RegisterGuidePage() {
   return (
     <OceanBackdrop>
     <div className="flex min-h-screen items-center justify-center px-6 py-12">
-      <div className="w-full max-w-lg rounded-2xl border border-korecha-border bg-white p-8 shadow-xl shadow-blue-900/5">
+      <RegisterGlassPanel className="mt-0 w-full max-w-lg">
         <p className="text-xs font-semibold uppercase tracking-widest text-korecha-primary">
           Create an account
         </p>
@@ -96,12 +97,12 @@ export function RegisterGuidePage() {
           </div>
         )}
 
-        <div className="mt-8">
-          <Link to="/login" className="text-sm font-semibold text-korecha-primary hover:underline">
+        <div className="register-ocean-sign-in mt-8">
+          <Link to="/login" className="register-ocean-sign-in-link">
             Back to sign in
           </Link>
         </div>
-      </div>
+      </RegisterGlassPanel>
     </div>
     </OceanBackdrop>
   )

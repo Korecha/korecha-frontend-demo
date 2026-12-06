@@ -197,8 +197,8 @@ export function JobLocationPicker({
 
         <MapContainer center={CORRIDOR_CENTER} zoom={7} scrollWheelZoom className="h-full w-full">
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>'
-            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <MapClickHandler onClick={(lat, lng) => pickFromCoords(activeMode, lat, lng)} />
           <FitRouteBounds pickup={pickup} delivery={delivery} />
