@@ -298,6 +298,7 @@ export function reviewFleetManagerApplication(
   body: {
     status: 'APPROVED' | 'REJECTED'
     rejectionReason?: string
+    emaLicenseCrossChecked?: boolean
   },
 ) {
   return api<{ data: FleetManagerApplication }>(

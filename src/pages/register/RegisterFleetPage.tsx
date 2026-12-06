@@ -109,6 +109,9 @@ export function RegisterFleetPage() {
                   onChange={(e) => setForm({ ...form, multimodalLicenseNo: e.target.value })}
                   required
                 />
+                <p className="mt-1 text-xs text-slate-500">
+                  An admin cross-checks this number with the Ethiopian Maritime Authority before approval.
+                </p>
               </Field>
             )}
             <Field label="Fleet / Company Name">

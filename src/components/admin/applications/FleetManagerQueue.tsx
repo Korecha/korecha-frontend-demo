@@ -20,6 +20,7 @@ export function FleetManagerQueue({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [approving, setApproving] = useState<FleetManagerApplication | null>(null)
+  const [emaCrossChecked, setEmaCrossChecked] = useState(false)
   const [rejecting, setRejecting] = useState<FleetManagerApplication | null>(null)
   const [rejectionReason, setRejectionReason] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -59,10 +60,18 @@ export function FleetManagerQueue({
 
   const approve = async () => {
     if (!approving) return
+    const needsEmaCheck = approving.providerType === 'mto'
+    if (needsEmaCheck && !emaCrossChecked) {
+      setError('Cross-check the license with the Ethiopian Maritime Authority before approving')
+      return
+    }
     setSubmitting(true)
     setError('')
     try {
-      await reviewFleetManagerApplication(approving.id, { status: 'APPROVED' })
+      await reviewFleetManagerApplication(approving.id, {
+        status: 'APPROVED',
+        ...(needsEmaCheck ? { emaLicenseCrossChecked: true } : {}),
+      })
       setApproving(null)
       load()
     } catch (err) {
@@ -106,8 +115,8 @@ export function FleetManagerQueue({
 
       {isMultimodal ? (
         <p className="mb-4 text-sm text-korecha-muted">
-          MTO applicants must hold a verified Ethiopian Maritime Authority multimodal license. Verification
-          is manual pending policy sign-off.
+          Cross-check the multimodal license number with the Ethiopian Maritime Authority before you
+          approve an MTO. Confirm that check in the approval dialog. Korecha does not query the Authority.
         </p>
       ) : (
         <p className="mb-4 text-sm text-korecha-muted">
@@ -170,7 +179,14 @@ export function FleetManagerQueue({
                   <Td>
                     {row.status === 'PENDING' ? (
                       <div className="flex gap-2">
-                        <Button size="sm" onClick={() => setApproving(row)}>
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            setApproving(row)
+                            setEmaCrossChecked(false)
+                            setError('')
+                          }}
+                        >
                           Approve
                         </Button>
                         <Button
@@ -204,11 +220,33 @@ export function FleetManagerQueue({
             Approve <span className="font-semibold text-slate-900">{approving.fleetName}</span>? They will
             be marked verified and can continue in the fleet portal.
           </p>
+          {approving.providerType === 'mto' && (
+            <div className="mt-4 space-y-3">
+              <p className="text-sm text-slate-600">
+                License number{' '}
+                <span className="font-semibold text-slate-900">
+                  {approving.multimodalLicenseNo || '—'}
+                </span>
+              </p>
+              <label className="flex items-start gap-2 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={emaCrossChecked}
+                  onChange={(e) => setEmaCrossChecked(e.target.checked)}
+                />
+                I cross-checked this license number with the Ethiopian Maritime Authority.
+              </label>
+            </div>
+          )}
           <ModalFooter>
             <Button variant="secondary" onClick={() => setApproving(null)} disabled={submitting}>
               Cancel
             </Button>
-            <Button onClick={approve} disabled={submitting}>
+            <Button
+              onClick={approve}
+              disabled={submitting || (approving.providerType === 'mto' && !emaCrossChecked)}
+            >
               {submitting ? 'Approving...' : 'Approve'}
             </Button>
           </ModalFooter>

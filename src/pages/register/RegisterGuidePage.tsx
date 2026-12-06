@@ -88,8 +88,8 @@ export function RegisterGuidePage() {
               </Link>
             </div>
             <p className="mt-3 text-xs text-slate-500">
-              A fleet manager chooses a provider type once. An MTO license number is reviewed by
-              hand. It is not checked against a registry yet.
+              A fleet manager chooses a provider type once. An admin cross-checks an MTO license
+              number with the Ethiopian Maritime Authority before approval.
             </p>
           </div>
         )}
