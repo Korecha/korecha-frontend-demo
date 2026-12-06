@@ -1,8 +1,8 @@
+# Disabled: deploys are done manually (local build + rsync to VPS).
+# To re-enable GitHub Pages CI, restore `on.push` and remove `if: false` below.
 name: Deploy frontend to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   build:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +39,7 @@ jobs:
           path: dist
 
   deploy:
+    if: false
     needs: build
     runs-on: ubuntu-latest
     environment:

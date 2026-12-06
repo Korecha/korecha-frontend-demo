@@ -1,12 +1,13 @@
+# Disabled: deploys are done manually (local build + rsync to VPS).
+# To re-enable, restore `on.push` and remove `if: false` on the job.
 name: Deploy Frontend to VPS
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch: {}
+  workflow_dispatch:
 
 jobs:
   deploy:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

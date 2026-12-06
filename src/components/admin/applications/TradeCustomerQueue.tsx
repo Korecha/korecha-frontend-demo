@@ -1,5 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { listTradeCustomerApplications, reviewTradeCustomerApplication } from '../../../api/admin'
+import {
+  listOrganizations,
+  listTradeCustomerApplications,
+  reviewTradeCustomerApplication,
+} from '../../../api/admin'
 import { Alert } from '../../ui/Alert'
 import { Button } from '../../ui/Button'
 import { Field, Select, Textarea } from '../../ui/Input'
@@ -7,7 +11,7 @@ import { Modal, ModalFooter } from '../../ui/Modal'
 import { Table, TableEmpty, TableHead, TableRow, TableWrapper, Td, Th } from '../../ui/Table'
 import { fileUrl } from '../../../utils/fileUrl'
 import { CORPORATE_TIER_LABELS, FX_FINANCING_LABELS, IMPORTER_TIER_LABELS } from '../../../utils/format'
-import type { ApprovalStatus, TradeCustomerApplication } from '../../../types'
+import type { ApprovalStatus, OrgType, Organization, TradeCustomerApplication } from '../../../types'
 
 const COL_SPAN = 7
 
@@ -21,6 +25,11 @@ function seedTier(row: TradeCustomerApplication): string {
   return Object.keys(options)[0] ?? ''
 }
 
+function orgTypeFor(row: TradeCustomerApplication): OrgType {
+  if (row.source === 'CORPORATE_CUSTOMER') return 'IMPORTER'
+  return row.tradeSide === 'EXPORTER' ? 'EXPORTER' : 'IMPORTER'
+}
+
 export function TradeCustomerQueue({ status }: { status: ApprovalStatus | 'ALL' }) {
   const [rows, setRows] = useState<TradeCustomerApplication[]>([])
   const [loading, setLoading] = useState(true)
@@ -28,6 +37,9 @@ export function TradeCustomerQueue({ status }: { status: ApprovalStatus | 'ALL' 
   const [approving, setApproving] = useState<TradeCustomerApplication | null>(null)
   const [rejecting, setRejecting] = useState<TradeCustomerApplication | null>(null)
   const [tier, setTier] = useState('')
+  const [organizationId, setOrganizationId] = useState('')
+  const [linkOrgs, setLinkOrgs] = useState<Organization[]>([])
+  const [orgsLoading, setOrgsLoading] = useState(false)
   const [rejectionReason, setRejectionReason] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -65,11 +77,22 @@ export function TradeCustomerQueue({ status }: { status: ApprovalStatus | 'ALL' 
     setError('')
     setApproving(row)
     setTier(seedTier(row))
+    setOrganizationId('')
+    setLinkOrgs([])
+    setOrgsLoading(true)
+    listOrganizations({ status: 'ACTIVE', type: orgTypeFor(row), limit: 100 })
+      .then((res) => setLinkOrgs(res.data))
+      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load organizations'))
+      .finally(() => setOrgsLoading(false))
   }
 
   const approve = async (e: FormEvent) => {
     e.preventDefault()
     if (!approving) return
+    if (!organizationId) {
+      setError('Choose an organization before approving')
+      return
+    }
     setSubmitting(true)
     setError('')
     try {
@@ -77,6 +100,7 @@ export function TradeCustomerQueue({ status }: { status: ApprovalStatus | 'ALL' 
         source: approving.source,
         status: 'APPROVED',
         tier,
+        organizationId,
       })
       setApproving(null)
       load()
@@ -215,10 +239,38 @@ export function TradeCustomerQueue({ status }: { status: ApprovalStatus | 'ALL' 
             <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4">
               <p className="text-sm font-semibold text-slate-900">{approving.companyName}</p>
               <p className="mt-1 text-xs text-slate-600">
+                Link this login to a company organization so they can post loads using that org&apos;s
+                pricing and gates. Create the organization first under Organizations if it does not exist
+                yet.
+              </p>
+              <p className="mt-2 text-xs text-slate-600">
                 Tier is a matching-priority attribute. Mode is derived per load from FX financing — it is
                 never chosen here.
               </p>
             </div>
+            <Field label="Organization">
+              {orgsLoading ? (
+                <p className="mb-2 text-xs text-slate-500">Loading organizations…</p>
+              ) : linkOrgs.length === 0 ? (
+                <p className="mb-2 text-xs text-amber-700">
+                  No active {orgTypeFor(approving).toLowerCase()} organizations yet — create one under
+                  Organizations first.
+                </p>
+              ) : null}
+              <Select
+                value={organizationId}
+                onChange={(e) => setOrganizationId(e.target.value)}
+                required
+                disabled={orgsLoading || linkOrgs.length === 0}
+              >
+                <option value="">Select organization</option>
+                {linkOrgs.map((org) => (
+                  <option key={org.id} value={org.id}>
+                    {org.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
             <Field label="Tier">
               <Select value={tier} onChange={(e) => setTier(e.target.value)}>
                 {Object.entries(tierOptions(approving)).map(([value, label]) => (
@@ -232,7 +284,10 @@ export function TradeCustomerQueue({ status }: { status: ApprovalStatus | 'ALL' 
               <Button variant="secondary" onClick={() => setApproving(null)} disabled={submitting}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={submitting}>
+              <Button
+                type="submit"
+                disabled={submitting || orgsLoading || !organizationId || linkOrgs.length === 0}
+              >
                 {submitting ? 'Approving...' : 'Approve'}
               </Button>
             </ModalFooter>

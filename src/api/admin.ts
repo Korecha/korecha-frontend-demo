@@ -47,12 +47,14 @@ export function getDashboardStats(params?: { period?: DashboardPeriodKey }) {
 
 export function listOrganizations(params?: {
   page?: number
+  limit?: number
   type?: OrgType
   status?: OrgStatus
   search?: string
 }) {
   const q = new URLSearchParams()
   if (params?.page) q.set('page', String(params.page))
+  if (params?.limit) q.set('limit', String(params.limit))
   if (params?.type) q.set('type', params.type)
   if (params?.status) q.set('status', params.status)
   if (params?.search) q.set('search', params.search)
@@ -269,6 +271,7 @@ export function reviewTradeCustomerApplication(
     status: 'APPROVED' | 'REJECTED'
     rejectionReason?: string
     tier?: string
+    organizationId?: string
   },
 ) {
   return api<{ data: TradeCustomerApplication }>(
