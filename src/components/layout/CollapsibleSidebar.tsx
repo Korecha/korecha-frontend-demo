@@ -10,16 +10,27 @@ export function useCollapsibleSidebar() {
   }, [pathname])
 
   useEffect(() => {
-    if (!open) return
+    const desktop = window.matchMedia('(min-width: 1024px)')
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
     }
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.addEventListener('keydown', onKey)
+    const syncScroll = () => {
+      document.body.style.overflow = open && !desktop.matches ? 'hidden' : ''
+    }
+    const onBreakpoint = () => {
+      if (desktop.matches) setOpen(false)
+      syncScroll()
+    }
+
+    syncScroll()
+    if (open && !desktop.matches) document.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', onBreakpoint)
+    window.addEventListener('resize', onBreakpoint)
     return () => {
-      document.body.style.overflow = previous
+      document.body.style.overflow = ''
       document.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onBreakpoint)
+      window.removeEventListener('resize', onBreakpoint)
     }
   }, [open])
 

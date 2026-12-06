@@ -116,7 +116,7 @@ export function FleetManagerQueue({
       {isMultimodal ? (
         <p className="mb-4 text-sm text-korecha-muted">
           Cross-check the multimodal license number with the Ethiopian Maritime Authority before you
-          approve an MTO. Confirm that check in the approval dialog. Korecha does not query the Authority.
+          approve an MTO. Confirm that check in the approval dialog. Korecha does not query the Authority as of current implementation.
         </p>
       ) : (
         <p className="mb-4 text-sm text-korecha-muted">

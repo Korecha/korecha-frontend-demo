@@ -7,6 +7,7 @@ import { Field, Input, Select } from '../../components/ui/Input'
 import { Modal, ModalFooter } from '../../components/ui/Modal'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Table, TableEmpty, TableHead, TableRow, TableWrapper, Td, Th } from '../../components/ui/Table'
+import { CargoTypeName } from '../../components/items/CargoTypeIcon'
 import { formatEtb, SPECIAL_HANDLING_LABELS } from '../../utils/format'
 import type { ItemType, SpecialHandling } from '../../types'
 
@@ -168,7 +169,9 @@ export function AdminItemTypesPage() {
             ) : (
               types.map((t) => (
                 <TableRow key={t.id}>
-                  <Td className="font-semibold">{t.name}</Td>
+                  <Td className="font-semibold">
+                    <CargoTypeName name={t.name} />
+                  </Td>
                   <Td>{t.unit}</Td>
                   <Td>{formatEtb(t.pricePerKmEtb ?? 0)}</Td>
                   <Td>{formatEtb(t.flatFeeEtb ?? 0)}</Td>
