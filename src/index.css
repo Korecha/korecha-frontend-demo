@@ -116,3 +116,70 @@ body {
 .sidebar-nav-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.4);
 }
+
+/* Create-account ocean: sky shifts, wave bands drift and bob. */
+.ocean-sky {
+  background:
+    radial-gradient(ellipse 70% 45% at 18% -8%, rgba(255, 255, 255, 0.95), transparent 58%),
+    radial-gradient(ellipse 55% 40% at 88% 6%, rgba(125, 211, 252, 0.55), transparent 52%),
+    linear-gradient(180deg, #f5fbff 0%, #d9f0fb 24%, #7ec8e8 52%, #2f6eae 76%, #0b3a6b 100%);
+  background-size: 160% 160%;
+  animation: ocean-glow 22s ease-in-out infinite alternate;
+}
+
+.ocean-wave {
+  display: block;
+  width: 200%;
+  height: 100%;
+  animation: ocean-drift var(--ocean-duration, 18s) linear infinite;
+  animation-delay: var(--ocean-delay, 0s);
+}
+
+.ocean-swell-back {
+  animation: ocean-bob 9s ease-in-out infinite alternate;
+}
+
+.ocean-swell-mid {
+  animation: ocean-bob 7s ease-in-out infinite alternate-reverse;
+}
+
+.ocean-swell-front {
+  animation: ocean-bob 5.5s ease-in-out infinite alternate;
+}
+
+@keyframes ocean-glow {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 70% 18%;
+  }
+}
+
+@keyframes ocean-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ocean-bob {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: translateY(-16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean-sky,
+  .ocean-wave,
+  .ocean-swell-back,
+  .ocean-swell-mid,
+  .ocean-swell-front {
+    animation: none;
+  }
+}

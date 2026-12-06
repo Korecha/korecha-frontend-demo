@@ -12,6 +12,7 @@ import { getHomeRoute, useAuth } from '../../auth/AuthContext'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Field, Input, PasswordInput, Select } from '../../components/ui/Input'
+import { OceanBackdrop } from '../../components/register/OceanBackdrop'
 import { PageHeader } from '../../components/ui/PageHeader'
 import type { FleetOwnerOption } from '../../api/public'
 import type { Location, Organization, TruckType } from '../../types'
@@ -99,7 +100,8 @@ export function RegisterDriverPage() {
   }
 
   return (
-    <div className="min-h-screen bg-korecha-bg px-6 py-10">
+    <OceanBackdrop>
+    <div className="min-h-screen px-6 py-10">
       <div className="mx-auto max-w-2xl">
         <PageHeader
           title="Driver Registration"
@@ -223,5 +225,6 @@ export function RegisterDriverPage() {
         </div>
       </div>
     </div>
+    </OceanBackdrop>
   )
 }

@@ -6,6 +6,7 @@ import { getHomeRoute, useAuth } from '../../auth/AuthContext'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Field, Input, PasswordInput } from '../../components/ui/Input'
+import { OceanBackdrop } from '../../components/register/OceanBackdrop'
 import { PageHeader } from '../../components/ui/PageHeader'
 
 export function RegisterImporterPage() {
@@ -47,7 +48,8 @@ export function RegisterImporterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white px-6 py-10">
+    <OceanBackdrop>
+    <div className="min-h-screen px-6 py-10">
       <div className="mx-auto max-w-2xl">
         <PageHeader
           title="Importer Registration"
@@ -121,5 +123,6 @@ export function RegisterImporterPage() {
         </div>
       </div>
     </div>
+    </OceanBackdrop>
   )
 }

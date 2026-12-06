@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { getHomeRoute, useAuth } from '../../auth/AuthContext'
+import { OceanBackdrop } from '../../components/register/OceanBackdrop'
 
 type Intent = 'need-cargo' | 'move-cargo' | null
 type CustomerKind = 'trader' | 'organization' | null
@@ -18,7 +19,8 @@ export function RegisterGuidePage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-korecha-bg px-6 py-12">
+    <OceanBackdrop>
+    <div className="flex min-h-screen items-center justify-center px-6 py-12">
       <div className="w-full max-w-lg rounded-2xl border border-korecha-border bg-white p-8 shadow-xl shadow-blue-900/5">
         <p className="text-xs font-semibold uppercase tracking-widest text-korecha-primary">
           Create an account
@@ -101,5 +103,6 @@ export function RegisterGuidePage() {
         </div>
       </div>
     </div>
+    </OceanBackdrop>
   )
 }

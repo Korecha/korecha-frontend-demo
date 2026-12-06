@@ -7,6 +7,7 @@ import { getHomeRoute, useAuth } from '../../auth/AuthContext'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Field, Input, PasswordInput, Select } from '../../components/ui/Input'
+import { OceanBackdrop } from '../../components/register/OceanBackdrop'
 import { PageHeader } from '../../components/ui/PageHeader'
 import type { FleetProviderType, Organization } from '../../types'
 import { PROVIDER_TYPE_LABELS } from '../../utils/format'
@@ -64,7 +65,8 @@ export function RegisterFleetPage() {
   }
 
   return (
-    <div className="min-h-screen bg-korecha-bg px-6 py-10">
+    <OceanBackdrop>
+    <div className="min-h-screen px-6 py-10">
       <div className="mx-auto max-w-2xl">
         <PageHeader
           title="Fleet Owner Registration"
@@ -172,5 +174,6 @@ export function RegisterFleetPage() {
         </div>
       </div>
     </div>
+    </OceanBackdrop>
   )
 }
