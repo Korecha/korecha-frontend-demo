@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from 'react-leaflet'
+import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import type { Location } from '../../types'
 
@@ -8,7 +8,7 @@ const CORRIDOR_CENTER: [number, number] = [8.98, 38.76]
 function MapRecenter({ center, zoom }: { center: [number, number]; zoom: number }) {
   const map = useMap()
   useEffect(() => {
-    map.flyTo(center, zoom, { duration: 0.8 })
+    map.setView(center, zoom, { animate: false })
   }, [center, zoom, map])
   return null
 }
@@ -34,6 +34,17 @@ interface DriverMapProps {
   isLive?: boolean
   className?: string
   interactive?: boolean
+  onPick?: (lat: number, lng: number) => void
+  corridorView?: boolean
+}
+
+function MapPickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
+  useMapEvents({
+    click(event) {
+      onPick(event.latlng.lat, event.latlng.lng)
+    },
+  })
+  return null
 }
 
 export function DriverMap({
@@ -43,11 +54,15 @@ export function DriverMap({
   isLive = false,
   className = 'h-full w-full',
   interactive = true,
+  onPick,
+  corridorView = false,
 }: DriverMapProps) {
-  const center: [number, number] = driverPosition
-    ? [driverPosition.lat, driverPosition.lng]
-    : CORRIDOR_CENTER
-  const zoom = driverPosition ? 13 : 7
+  const center: [number, number] = corridorView
+    ? CORRIDOR_CENTER
+    : driverPosition
+      ? [driverPosition.lat, driverPosition.lng]
+      : CORRIDOR_CENTER
+  const zoom = corridorView || !driverPosition ? 7 : 13
 
   return (
     <div className={`overflow-hidden rounded-2xl ${className}`}>
@@ -65,6 +80,7 @@ export function DriverMap({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <MapRecenter center={center} zoom={zoom} />
+        {onPick && <MapPickHandler onPick={onPick} />}
         {track.length >= 2 && (
           <Polyline
             positions={track.map((p) => [p.lat, p.lng] as [number, number])}

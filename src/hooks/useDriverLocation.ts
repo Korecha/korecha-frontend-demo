@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { updateDriverLocation } from '../api/driver'
 import { getCurrentPositionReliable, getGeoErrorMessage, WATCH_OPTIONS } from '../utils/geolocation'
+import { getMimicState, subscribeMimic } from '../utils/mimicLocation'
 import type { DriverAvailability } from '../types'
 
 interface Position {
@@ -14,6 +15,9 @@ export function useDriverLocation(isLive: boolean) {
   const [error, setError] = useState<string | null>(null)
   const watchId = useRef<number | null>(null)
   const watchFailures = useRef(0)
+  const [mimicEnabled, setMimicEnabledState] = useState(() => getMimicState().enabled)
+
+  useEffect(() => subscribeMimic((mimic) => setMimicEnabledState(mimic.enabled)), [])
 
   const syncLocation = useCallback(
     async (pos: Position, extra?: { isLocationLive?: boolean; availability?: DriverAvailability }) => {
@@ -33,7 +37,22 @@ export function useDriverLocation(isLive: boolean) {
   )
 
   useEffect(() => {
-    if (!isLive || !navigator.geolocation) {
+    if (!isLive) return
+    return subscribeMimic((mimic) => {
+      if (!mimic.enabled) return
+      const pos = {
+        lat: mimic.point.lat,
+        lng: mimic.point.lng,
+        accuracy: mimic.point.accuracy,
+      }
+      setPosition(pos)
+      setError(null)
+      void syncLocation(pos, { isLocationLive: true, availability: 'AVAILABLE' })
+    })
+  }, [isLive, syncLocation])
+
+  useEffect(() => {
+    if (!isLive || mimicEnabled || !navigator.geolocation) {
       if (watchId.current != null) {
         navigator.geolocation.clearWatch(watchId.current)
         watchId.current = null
@@ -68,7 +87,7 @@ export function useDriverLocation(isLive: boolean) {
     return () => {
       if (watchId.current != null) navigator.geolocation.clearWatch(watchId.current)
     }
-  }, [isLive, syncLocation])
+  }, [isLive, mimicEnabled, syncLocation])
 
   const goLive = useCallback(async () => {
     try {

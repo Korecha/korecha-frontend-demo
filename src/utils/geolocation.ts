@@ -1,3 +1,5 @@
+import { mimicGeolocationPosition } from './mimicLocation'
+
 export function getGeoErrorMessage(err: GeolocationPositionError): string {
   switch (err.code) {
     case err.PERMISSION_DENIED:
@@ -37,6 +39,8 @@ function tryGetCurrentPosition(options: PositionOptions): Promise<GeolocationPos
 
 /** Fresh phone location for a dispatch press. Cached positions are not used. */
 export async function getFreshPosition(): Promise<GeolocationPosition> {
+  const mimicked = mimicGeolocationPosition()
+  if (mimicked) return mimicked
   if (!navigator.geolocation) {
     throw new Error('Geolocation is not supported on this device')
   }
@@ -45,6 +49,8 @@ export async function getFreshPosition(): Promise<GeolocationPosition> {
 
 /** Resolves with a position, retrying with progressively relaxed options (helps macOS kCLErrorLocationUnknown). */
 export async function getCurrentPositionReliable(): Promise<GeolocationPosition> {
+  const mimicked = mimicGeolocationPosition()
+  if (mimicked) return mimicked
   if (!navigator.geolocation) {
     throw new Error('Geolocation is not supported on this device')
   }
