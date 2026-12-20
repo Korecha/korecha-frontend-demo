@@ -239,6 +239,29 @@ export function FleetShipmentDetailPage() {
         </div>
       )}
 
+      {(shipment.dispatchAlerts || []).length > 0 && (
+        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <h3 className="font-bold text-amber-950">Arrival checks</h3>
+          <ul className="mt-3 space-y-3">
+            {(shipment.dispatchAlerts || []).map((alert) => (
+              <li key={alert.id} className="text-sm text-amber-950">
+                <p className="font-semibold">{alert.description}</p>
+                <p className="mt-1 text-amber-900">
+                  {alert.createdAt ? new Date(alert.createdAt).toLocaleString() : 'Time not recorded'}
+                  {alert.evidence?.locationName ? ` · ${alert.evidence.locationName}` : ''}
+                  {alert.evidence?.distanceKm != null
+                    ? ` · ${alert.evidence.distanceKm.toFixed(1)} km from the location`
+                    : ''}
+                </p>
+                {alert.alertType === 'location_mismatch' && (
+                  <p className="mt-1">This press is not the verified arrival.</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="relative mb-6 overflow-hidden rounded-3xl border border-white/60 shadow-xl shadow-blue-900/10">
         <DriverMap
           className="h-[36vh] min-h-[220px]"

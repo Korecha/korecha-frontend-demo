@@ -117,6 +117,10 @@ export function listFleetContainerStatus() {
   return api<{ data: Shipment[] }>('/api/fleet/containers/status')
 }
 
+export function listFleetDispatch() {
+  return api<{ data: import('../types').FleetDispatchResponse }>('/api/fleet-manager/dispatch-timelines')
+}
+
 export function listFleetShipments() {
   return api<{ data: Shipment[] }>('/api/fleet-manager/shipments')
 }

@@ -31,6 +31,7 @@ const emptyForm = {
   lat: 9.03,
   lng: 38.75,
   isCustomsBranch: false,
+  radiusMeters: 500,
 }
 
 type LocationFilter = 'ALL' | 'PUBLISHED' | 'DRAFT' | 'CUSTOMS'
@@ -165,6 +166,7 @@ export function LocationsPage() {
       lat: location.coordinates?.lat ?? DEFAULT_PICK.lat,
       lng: location.coordinates?.lng ?? DEFAULT_PICK.lng,
       isCustomsBranch: location.isCustomsBranch === true,
+      radiusMeters: location.radiusMeters ?? 500,
     })
     setShowForm(true)
   }
@@ -186,6 +188,7 @@ export function LocationsPage() {
         type: form.type,
         region: form.region,
         isCustomsBranch: form.isCustomsBranch,
+        radiusMeters: form.radiusMeters,
       }
       if (asDraft) {
         body.status = 'DRAFT'
@@ -261,15 +264,16 @@ export function LocationsPage() {
               <Th>Status</Th>
               <Th>Customs</Th>
               <Th>Coordinates</Th>
+              <Th>Radius</Th>
               <Th>Active</Th>
               <Th>Actions</Th>
             </tr>
           </TableHead>
           <tbody>
             {loading ? (
-              <TableEmpty colSpan={8} message="Loading..." />
+              <TableEmpty colSpan={9} message="Loading..." />
             ) : locations.length === 0 ? (
-              <TableEmpty colSpan={8} message="No locations yet" />
+              <TableEmpty colSpan={9} message="No locations yet" />
             ) : (
               locations.map((loc) => (
                 <TableRow key={loc.id}>
@@ -293,6 +297,7 @@ export function LocationsPage() {
                       ? `${loc.coordinates.lat.toFixed(4)}, ${loc.coordinates.lng.toFixed(4)}`
                       : 'Not surveyed'}
                   </Td>
+                  <Td>{loc.radiusMeters ?? 500} m</Td>
                   <Td>
                     <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${loc.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
                       }`}>
@@ -373,6 +378,14 @@ export function LocationsPage() {
                   onChange={(e) => setForm({ ...form, lng: Number(e.target.value) })} />
               </Field>
             </div>
+            <Field label="Geofence radius (metres)">
+              <Input
+                type="number"
+                min={1}
+                value={form.radiusMeters}
+                onChange={(e) => setForm({ ...form, radiusMeters: Number(e.target.value) })}
+              />
+            </Field>
             <ModalFooter>
               <Button variant="secondary" onClick={() => setShowForm(false)}>Cancel</Button>
               {!editing && (

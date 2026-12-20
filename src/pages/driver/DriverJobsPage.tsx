@@ -20,6 +20,11 @@ import { Modal, ModalFooter } from '../../components/ui/Modal'
 import { fileUrl } from '../../utils/fileUrl'
 import { formatDate, refName } from '../../utils/format'
 import { jobRouteLocations, legRouteLocations } from '../../utils/jobMap'
+import {
+  DISPATCH_BUTTON_LABELS,
+  isDispatchPress,
+  pressDispatchWithLocation,
+} from '../../utils/dispatchPress'
 import type { Job, JobRequest, ShipmentLeg } from '../../types'
 
 function locName(value: ShipmentLeg['fromLocationId']): string {
@@ -93,6 +98,22 @@ export function DriverJobsPage() {
       load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed')
+    } finally {
+      setActing(null)
+    }
+  }
+
+  const handleDispatch = async (job: Job) => {
+    const leg = job.currentLeg
+    if (!leg || !isDispatchPress(job.dispatchAction)) return
+    setActing(job.id)
+    setError('')
+    try {
+      await pressDispatchWithLocation(leg.id, job.dispatchAction)
+      load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed')
+      load()
     } finally {
       setActing(null)
     }
@@ -295,7 +316,8 @@ export function DriverJobsPage() {
                   </div>
                   <p className="mt-1 text-sm text-slate-600">{routeLabel}</p>
                   <div className="mt-3"><DriverJobProgress status={job.status} currentLeg={leg} /></div>
-                  {leg?.status === 'IN_TRANSIT' && (
+                  {leg?.status === 'IN_TRANSIT' &&
+                    (leg.sequenceNo !== 1 || job.dispatchAction === 'photo-complete') && (
                     <div className="mt-4 rounded-2xl border border-korecha-border bg-slate-50 p-3">
                       <Field label="Delivery photo required">
                         <Input
@@ -323,12 +345,18 @@ export function DriverJobsPage() {
                     </div>
                   )}
                   <div className="mt-4 flex gap-2">
-                    {leg?.status === 'ASSIGNED' && (
+                    {leg?.sequenceNo === 1 && isDispatchPress(job.dispatchAction) && (
+                      <Button className="flex-1" disabled={acting === job.id} onClick={() => handleDispatch(job)}>
+                        {DISPATCH_BUTTON_LABELS[job.dispatchAction]}
+                      </Button>
+                    )}
+                    {leg?.status === 'ASSIGNED' && leg.sequenceNo !== 1 && (
                       <Button className="flex-1" disabled={acting === job.id} onClick={() => handleStart(job)}>
                         Start leg
                       </Button>
                     )}
-                    {leg?.status === 'IN_TRANSIT' && (
+                    {leg?.status === 'IN_TRANSIT' &&
+                      (leg.sequenceNo !== 1 || job.dispatchAction === 'photo-complete') && (
                       <Button className="flex-1" disabled={acting === job.id} onClick={() => handleComplete(job)}>
                         Complete leg
                       </Button>

@@ -35,6 +35,14 @@ function tryGetCurrentPosition(options: PositionOptions): Promise<GeolocationPos
   })
 }
 
+/** Fresh phone location for a dispatch press. Cached positions are not used. */
+export async function getFreshPosition(): Promise<GeolocationPosition> {
+  if (!navigator.geolocation) {
+    throw new Error('Geolocation is not supported on this device')
+  }
+  return tryGetCurrentPosition({ enableHighAccuracy: true, timeout: 20000, maximumAge: 0 })
+}
+
 /** Resolves with a position, retrying with progressively relaxed options (helps macOS kCLErrorLocationUnknown). */
 export async function getCurrentPositionReliable(): Promise<GeolocationPosition> {
   if (!navigator.geolocation) {
