@@ -75,8 +75,26 @@ export function getDriverJob(id: string) {
       job: import('../types').Job
       request: import('../types').JobRequest | null
       currentLeg: import('../types').ShipmentLeg | null
+      dispatchAction: import('../types').DispatchAction | null
     }
   }>(`/api/driver/jobs/${id}`)
+}
+
+export function pressDriverDispatch(
+  legId: string,
+  action: Exclude<import('../types').DispatchAction, 'photo-complete'>,
+  body: { lat?: number; lng?: number; accuracy?: number; eventTimestamp?: string },
+) {
+  return api<{
+    data: {
+      accepted: boolean
+      dispatchAction: import('../types').DispatchAction | null
+      currentLeg: import('../types').ShipmentLeg | null
+    }
+  }>(`/api/driver/legs/${legId}/dispatch/${action}`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
 }
 
 export function respondToJobRequest(id: string, accept: boolean) {

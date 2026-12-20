@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getDriverProfile, listDriverActiveJobs } from '../../api/driver'
 import { isApproved, useAuth } from '../../auth/AuthContext'
 import { DriverMap } from '../../components/driver/DriverMap'
+import { getMimicState, setMimicPoint, subscribeMimic } from '../../utils/mimicLocation'
 import { useDriverLocationContext } from '../../components/layout/DriverLayout'
 import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
@@ -21,6 +22,15 @@ export function DriverHomePage() {
   })
   const [toggling, setToggling] = useState(false)
   const [inTransit, setInTransit] = useState(false)
+  const [mimicOn, setMimicOn] = useState(() => getMimicState().enabled)
+  const [mimicMoving, setMimicMoving] = useState(() => getMimicState().moving)
+  const [mimicTrail, setMimicTrail] = useState(() => getMimicState().trail)
+
+  useEffect(() => subscribeMimic((state) => {
+    setMimicOn(state.enabled)
+    setMimicMoving(state.moving)
+    setMimicTrail(state.trail)
+  }), [])
 
   const isLive = profile?.isLocationLive ?? false
   const { position, error: geoError, goLive, goOffline, setAvailability } = useDriverLocationContext()
@@ -104,7 +114,20 @@ export function DriverHomePage() {
           className="h-[42vh] min-h-[260px] md:h-[50vh]"
           driverPosition={mapPosition}
           routeLocations={routeLocations}
-          isLive={isLive}
+          track={mimicOn ? mimicTrail : []}
+          corridorView={mimicMoving}
+          isLive={isLive || mimicOn}
+          onPick={
+            mimicOn
+              ? (lat, lng) =>
+                  setMimicPoint({
+                    lat,
+                    lng,
+                    accuracy: 8,
+                    label: 'Map point',
+                  })
+              : undefined
+          }
         />
         {isLive && (
           <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-emerald-600 shadow-lg backdrop-blur">

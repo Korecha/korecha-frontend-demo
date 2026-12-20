@@ -331,7 +331,15 @@ export interface Job {
   pricingQuote?: JobPricingQuote
   createdAt?: string
   currentLeg?: ShipmentLeg | null
+  dispatchAction?: DispatchAction | null
 }
+
+export type DispatchAction =
+  | 'start-drive'
+  | 'arrive-origin'
+  | 'depart-origin'
+  | 'arrive-destination'
+  | 'photo-complete'
 
 export interface JobRequest {
   id: string
@@ -385,6 +393,57 @@ export interface Shipment {
   legs: ShipmentLeg[]
   completedAt?: string | null
   createdAt?: string
+  dispatchAlerts?: DispatchAlert[]
+}
+
+export interface DispatchAlert {
+  id: string
+  loadPostingId?: string
+  alertType: 'location_mismatch' | 'low_gps_accuracy'
+  severity: 'low' | 'medium' | 'high'
+  description: string
+  truckPlate?: string
+  driverName?: string
+  evidence?: {
+    distanceKm?: number | null
+    locationName?: string
+    accuracy?: number | null
+  }
+  createdAt?: string
+}
+
+export interface DispatchTimeline {
+  id: string
+  loadPostingId: string
+  pickupLabel?: string
+  deliveryLabel?: string
+  truckPlate?: string
+  driverName?: string
+  loadPostedAt?: string | null
+  truckAssignedAt?: string | null
+  driverEnRouteAt?: string | null
+  arrivedOriginAt?: string | null
+  departedOriginAt?: string | null
+  matchingTimeHours?: number | null
+  approachTimeHours?: number | null
+  originTurnaroundHours?: number | null
+  totalDispatchLeadTimeHours?: number | null
+  isCancelled?: boolean
+  dataCompleteness: 'complete' | 'partial' | 'cancelled'
+}
+
+export interface FleetDispatchResponse {
+  coverage: string
+  leadTimeLabel: string
+  leadTimeLimitation: string
+  averages: {
+    matchingTimeHours: number | null
+    approachTimeHours: number | null
+    originTurnaroundHours: number | null
+    totalDispatchLeadTimeHours: number | null
+  }
+  timelines: DispatchTimeline[]
+  alerts: DispatchAlert[]
 }
 
 /** KAN-98: summary monitoring stats for one fleet owner, as returned by GET /api/org/fleet-owners[/:id/summary]. */
@@ -720,6 +779,8 @@ export interface Location {
   coordinates?: { lat: number; lng: number } | null
   isCustomsBranch?: boolean
   isActive: boolean
+  radiusMeters?: number | null
+  geofenceActive?: boolean
 }
 
 export interface IntegrationFeed {

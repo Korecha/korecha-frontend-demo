@@ -21,7 +21,12 @@ import { Modal, ModalFooter } from '../../components/ui/Modal'
 import { fileUrl } from '../../utils/fileUrl'
 import { formatDate, refName } from '../../utils/format'
 import { jobRouteLocations, legRouteLocations } from '../../utils/jobMap'
-import type { Job, JobRequest, Rating, ShipmentLeg } from '../../types'
+import {
+  DISPATCH_BUTTON_LABELS,
+  isDispatchPress,
+  pressDispatchWithLocation,
+} from '../../utils/dispatchPress'
+import type { DispatchAction, Job, JobRequest, Rating, ShipmentLeg } from '../../types'
 
 function locName(value: ShipmentLeg['fromLocationId']): string {
   return refName(value as string | { name?: string } | null | undefined)
@@ -34,6 +39,7 @@ export function DriverJobDetailPage() {
   const [job, setJob] = useState<Job | null>(null)
   const [request, setRequest] = useState<JobRequest | null>(null)
   const [currentLeg, setCurrentLeg] = useState<ShipmentLeg | null>(null)
+  const [dispatchAction, setDispatchAction] = useState<DispatchAction | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [acting, setActing] = useState(false)
@@ -50,6 +56,7 @@ export function DriverJobDetailPage() {
         setJob(r.data.job)
         setRequest(r.data.request)
         setCurrentLeg(r.data.currentLeg || r.data.job.currentLeg || null)
+        setDispatchAction(r.data.dispatchAction || r.data.job.dispatchAction || null)
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
@@ -100,6 +107,21 @@ export function DriverJobDetailPage() {
       load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed')
+    } finally {
+      setActing(false)
+    }
+  }
+
+  const handleDispatch = async () => {
+    if (!currentLeg || !isDispatchPress(dispatchAction)) return
+    setActing(true)
+    setError('')
+    try {
+      await pressDispatchWithLocation(currentLeg.id, dispatchAction)
+      load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed')
+      load()
     } finally {
       setActing(false)
     }
@@ -246,13 +268,20 @@ export function DriverJobDetailPage() {
         </div>
       )}
 
-      {currentLeg?.status === 'ASSIGNED' && (
+      {currentLeg?.sequenceNo === 1 && isDispatchPress(dispatchAction) && (
+        <Button className="w-full py-3.5" disabled={acting} onClick={handleDispatch}>
+          {acting ? 'Saving...' : DISPATCH_BUTTON_LABELS[dispatchAction]}
+        </Button>
+      )}
+
+      {currentLeg?.status === 'ASSIGNED' && currentLeg.sequenceNo !== 1 && (
         <Button className="w-full py-3.5" disabled={acting} onClick={handleStart}>
           {acting ? 'Starting...' : 'Start this leg'}
         </Button>
       )}
 
-      {currentLeg?.status === 'IN_TRANSIT' && (
+      {currentLeg?.status === 'IN_TRANSIT' &&
+        (currentLeg.sequenceNo !== 1 || dispatchAction === 'photo-complete') && (
         <div className="rounded-3xl border border-korecha-border bg-white p-5 shadow-sm">
           <h3 className="font-bold text-slate-900">Delivery photo required</h3>
           <p className="mt-1 text-sm text-slate-600">

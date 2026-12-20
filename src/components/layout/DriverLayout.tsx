@@ -5,6 +5,7 @@ import { getDriverProfile, isApproved, useAuth } from '../../auth/AuthContext'
 import { useDriverLocation } from '../../hooks/useDriverLocation'
 import { ApprovalBanner } from '../ui/ApprovalBanner'
 import { DriverBottomNav } from '../driver/DriverBottomNav'
+import { DriverMimicPanel } from '../driver/DriverMimicPanel'
 import type { DriverAvailability } from '../../types'
 
 interface DriverLocationContextValue {
@@ -107,6 +108,9 @@ export function DriverLayout() {
 
           <main className="min-w-0 flex-1 pb-24 md:pb-8">
             <ApprovalBanner />
+            <div className="mb-4">
+              <DriverMimicPanel compact />
+            </div>
             <Outlet />
           </main>
         </div>

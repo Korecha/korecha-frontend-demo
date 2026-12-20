@@ -27,6 +27,7 @@ import { FleetDriversPage } from '../pages/fleet/FleetDriversPage'
 import { FleetMatchOffersPage } from '../pages/fleet/FleetMatchOffersPage'
 import { FleetShipmentsPage } from '../pages/fleet/FleetShipmentsPage'
 import { FleetShipmentDetailPage } from '../pages/fleet/FleetShipmentDetailPage'
+import { FleetDispatchPage } from '../pages/fleet/FleetDispatchPage'
 import { FleetAvailabilityPage } from '../pages/fleet/FleetAvailabilityPage'
 import { FleetTrucksPage } from '../pages/fleet/FleetTrucksPage'
 import { FleetContainersPage } from '../pages/fleet/FleetContainersPage'
@@ -187,6 +188,7 @@ export function AppRoutes() {
             <Route path="match-offers" element={<FleetMatchOffersPage />} />
             <Route path="shipments" element={<FleetShipmentsPage />} />
             <Route path="shipments/:id" element={<FleetShipmentDetailPage />} />
+            <Route path="dispatch" element={<FleetDispatchPage />} />
             <Route path="availability" element={<FleetAvailabilityPage />} />
             <Route path="drivers" element={<FleetDriversPage />} />
             <Route path="trucks" element={<FleetTrucksPage />} />
