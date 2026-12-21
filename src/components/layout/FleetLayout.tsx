@@ -1,5 +1,6 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../auth/AuthContext'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { getFleetProfile, useAuth } from '../../auth/AuthContext'
+import { fleetPortalBase } from '../../utils/fleetPortal'
 import { ApprovalBanner } from '../ui/ApprovalBanner'
 import {
   SidebarFrame,
@@ -10,27 +11,29 @@ import {
   useCollapsibleSidebar,
 } from './CollapsibleSidebar'
 
-const baseNavItems = [
-  { to: '/fleet', label: 'Overview', end: true },
-  { to: '/fleet/match-offers', label: 'Match offers', end: false },
-  { to: '/fleet/shipments', label: 'Shipments', end: false },
-  { to: '/fleet/dispatch', label: 'Dispatch', end: false },
-  { to: '/fleet/availability', label: 'Availability', end: false },
-  { to: '/fleet/drivers', label: 'Drivers', end: false },
-  { to: '/fleet/trucks', label: 'Trucks', end: false },
-]
+function navFor(base: string) {
+  return [
+    { to: base, label: 'Overview', end: true },
+    { to: `${base}/match-offers`, label: 'Match offers', end: false },
+    { to: `${base}/shipments`, label: 'Shipments', end: false },
+    { to: `${base}/dispatch`, label: 'Dispatch', end: false },
+    { to: `${base}/availability`, label: 'Availability', end: false },
+    { to: `${base}/drivers`, label: 'Drivers', end: false },
+    { to: `${base}/trucks`, label: 'Trucks', end: false },
+  ]
+}
 
 export function FleetLayout() {
   const { user, organization, logout, memberProfile } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const sidebar = useCollapsibleSidebar()
-  const fleetProfile =
-    memberProfile?.type === 'fleet'
-      ? (memberProfile.profile as { fleetName?: string; shippingLineId?: string | null })
-      : null
+  const base = fleetPortalBase(location.pathname)
+  const fleetProfile = getFleetProfile(memberProfile)
   const fleetName = fleetProfile?.fleetName ?? null
+  const baseNavItems = navFor(base)
   const navItems = fleetProfile?.shippingLineId
-    ? [...baseNavItems, { to: '/fleet/containers', label: 'Containers', end: false }]
+    ? [...baseNavItems, { to: `${base}/containers`, label: 'Containers', end: false }]
     : baseNavItems
 
   return (

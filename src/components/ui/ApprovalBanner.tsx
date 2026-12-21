@@ -6,6 +6,7 @@ export function ApprovalBanner() {
   const { memberProfile, organization, user } = useAuth()
   const status = memberProfile?.profile?.status
   const isSoleImporter = user?.role === 'IMPORTER' && !organization
+  const platformReview = isSoleImporter || user?.role === 'SHIPPING_LINE'
 
   if (!status || status === 'APPROVED') return null
 
@@ -16,7 +17,7 @@ export function ApprovalBanner() {
           <div>
             <p className="font-semibold">Application under review</p>
             <p className="mt-1 text-sm opacity-90">
-              {isSoleImporter
+              {platformReview
                 ? 'Your documents have been submitted. A platform admin will review and approve your account.'
                 : 'Your documents have been submitted. The organization admin will review and approve your account.'}
             </p>

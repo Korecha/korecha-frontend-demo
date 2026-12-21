@@ -108,6 +108,7 @@ export function getHomeRoute(role?: string) {
   if (role === 'EXPORTER') return '/exporter'
   if (role === 'TRUCK_OWNER') return '/truck-owner'
   if (role === 'CORPORATE_CUSTOMER') return '/corporate'
+  if (role === 'SHIPPING_LINE') return '/shipping-line'
   return '/login'
 }
 
@@ -128,5 +129,9 @@ export function getDriverProfile(
 
 export function getFleetProfile(memberProfile: MemberProfileResponse | null): FleetProfile | null {
   if (memberProfile?.type === 'fleet') return memberProfile.profile as FleetProfile
+  if (memberProfile?.type === 'shippingLine') {
+    const profile = memberProfile.profile as { fleet?: FleetProfile | null }
+    return profile.fleet ?? null
+  }
   return null
 }

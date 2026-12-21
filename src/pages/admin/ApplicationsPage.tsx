@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { FleetManagerQueue } from '../../components/admin/applications/FleetManagerQueue'
+import { ShippingLineQueue } from '../../components/admin/applications/ShippingLineQueue'
 import { TradeCustomerQueue } from '../../components/admin/applications/TradeCustomerQueue'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { ChipTabs, PillTabs } from '../../components/ui/Tabs'
 import type { ApprovalStatus, ModeScope } from '../../types'
 
-type TopTab = 'trade' | 'fleet'
+type TopTab = 'trade' | 'fleet' | 'shipping'
 type StatusFilter = ApprovalStatus | 'ALL'
 
 const TOP_TABS: { key: TopTab; label: string }[] = [
   { key: 'trade', label: 'Importers/exporters' },
   { key: 'fleet', label: 'Fleet managers' },
+  { key: 'shipping', label: 'Shipping lines' },
 ]
 
 const STATUS_TABS: { key: StatusFilter; label: string }[] = [
@@ -45,6 +47,8 @@ export function AdminApplicationsPage() {
       )}
       {topTab === 'trade' ? (
         <TradeCustomerQueue status={status} />
+      ) : topTab === 'shipping' ? (
+        <ShippingLineQueue status={status} />
       ) : (
         <FleetManagerQueue status={status} modeScope={fleetSubTab} />
       )}

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { getFleetProfile } from '../../auth/AuthContext'
+import { fleetPortalBase } from '../../utils/fleetPortal'
 import { ApiRequestError } from '../../api/client'
 import {
   addFleetShipmentLeg,
@@ -24,7 +26,6 @@ import { refName, SIZE_LABELS, formatEtb } from '../../utils/format'
 import { jobRouteLocations, trackingPath } from '../../utils/jobMap'
 import type {
   DriverProfile,
-  FleetProfile,
   Job,
   Location,
   Payment,
@@ -47,9 +48,9 @@ function jobOf(shipment: Shipment): Job | null {
 export function FleetShipmentDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { memberProfile } = useAuth()
+  const fleetBase = fleetPortalBase(useLocation().pathname)
   const approved = isApproved(memberProfile)
-  const fleetProfile =
-    memberProfile?.type === 'fleet' ? (memberProfile.profile as FleetProfile) : null
+  const fleetProfile = getFleetProfile(memberProfile)
   const canAssign = !fleetProfile?.staff || fleetProfile.staff.canAssignJobs
   const [shipment, setShipment] = useState<Shipment | null>(null)
   const [locations, setLocations] = useState<Location[]>([])
@@ -223,7 +224,7 @@ export function FleetShipmentDetailPage() {
   return (
     <div>
       <Link
-        to="/fleet/shipments"
+        to={`${fleetBase}/shipments`}
         className="mb-4 inline-flex text-sm font-medium text-korecha-primary hover:underline"
       >
         ← Back to shipments
@@ -315,6 +316,19 @@ export function FleetShipmentDetailPage() {
                   {shipment.container.type}
                 </span>
               </div>
+              {shipment.verification?.release && (
+                <p className="mt-2 text-sm text-slate-600">
+                  Release: {shipment.verification.release.status}
+                  {shipment.verification.release.holdReason
+                    ? ` — ${shipment.verification.release.holdReason}`
+                    : ''}
+                </p>
+              )}
+              {shipment.verification?.delivery?.rejectionReason && (
+                <p className="mt-1 text-sm text-slate-600">
+                  Delivery rejected: {shipment.verification.delivery.rejectionReason}
+                </p>
+              )}
               <Button
                 className="mt-3"
                 variant="secondary"

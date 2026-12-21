@@ -31,6 +31,7 @@ import type {
   QuotePreview,
   Shipment,
   ShipmentStatus,
+  ShippingLineApplication,
   TradeCustomerApplication,
   TradeCustomerSource,
   Truck,
@@ -280,6 +281,24 @@ export function reviewTradeCustomerApplication(
       method: 'POST',
       body: JSON.stringify(body),
     },
+  )
+}
+
+export function listShippingLineApplications(status: ApprovalStatus | 'ALL' = 'PENDING') {
+  const q = new URLSearchParams()
+  q.set('status', status)
+  return api<{ data: ShippingLineApplication[] }>(
+    `/api/admin/applications/shipping-lines?${q.toString()}`,
+  )
+}
+
+export function reviewShippingLineApplication(
+  id: string,
+  body: { status: 'APPROVED' | 'REJECTED'; rejectionReason?: string },
+) {
+  return api<{ data: ShippingLineApplication }>(
+    `/api/admin/applications/shipping-lines/${id}/review`,
+    { method: 'POST', body: JSON.stringify(body) },
   )
 }
 

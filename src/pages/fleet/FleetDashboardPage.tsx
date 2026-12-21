@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { fleetPortalBase } from '../../utils/fleetPortal'
 import { getFleetProfile, listMatchOffers } from '../../api/fleet'
-import { isApproved, useAuth } from '../../auth/AuthContext'
+import { getFleetProfile as getSessionFleetProfile, isApproved, useAuth } from '../../auth/AuthContext'
 import { Card, StatCard } from '../../components/ui/Card'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Badge } from '../../components/ui/Badge'
@@ -12,10 +13,11 @@ import type { FleetProfile, LoadMatchOffer } from '../../types'
 
 export function FleetDashboardPage() {
   const { memberProfile } = useAuth()
+  const fleetBase = fleetPortalBase(useLocation().pathname)
   const [data, setData] = useState<{ profile: FleetProfile; driverCount: number; truckCount: number } | null>(null)
   const [offers, setOffers] = useState<LoadMatchOffer[]>([])
   const approved = isApproved(memberProfile)
-  const sessionProfile = memberProfile?.type === 'fleet' ? (memberProfile.profile as FleetProfile) : null
+  const sessionProfile = getSessionFleetProfile(memberProfile)
 
   useEffect(() => {
     getFleetProfile().then((r) => setData(r.data)).catch(() => {})
@@ -90,7 +92,7 @@ export function FleetDashboardPage() {
         <div className="mt-6">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h3 className="text-lg font-bold text-slate-900">Trucks needed</h3>
-            <Link to="/fleet/match-offers">
+            <Link to={`${fleetBase}/match-offers`}>
               <Button size="sm" variant="secondary">
                 View match offers
               </Button>
@@ -102,7 +104,7 @@ export function FleetDashboardPage() {
               value={activeOffers.length}
               sub={newCount > 0 ? `${newCount} new` : 'Awaiting response'}
               link={
-                <Link to="/fleet/match-offers" className="text-sm font-medium text-korecha-primary hover:underline">
+                <Link to={`${fleetBase}/match-offers`} className="text-sm font-medium text-korecha-primary hover:underline">
                   Open inbox
                 </Link>
               }
