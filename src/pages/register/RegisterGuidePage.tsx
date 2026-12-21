@@ -89,6 +89,9 @@ export function RegisterGuidePage() {
               <Link to="/register/truck-owner" className={choiceClass}>
                 I own trucks
               </Link>
+              <Link to="/register/shipping-line" className={choiceClass}>
+                I run a shipping line
+              </Link>
             </div>
             <p className="mt-3 text-xs text-slate-500">
               A fleet manager chooses a provider type once. An admin cross-checks an MTO license

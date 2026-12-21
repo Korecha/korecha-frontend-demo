@@ -390,6 +390,10 @@ export interface Shipment {
     type: ContainerType
     status: ContainerStatus
   } | null
+  verification?: {
+    release: { id: string; status: string; holdReason?: string | null } | null
+    delivery: { id: string; status: string; rejectionReason?: string | null } | null
+  } | null
   legs: ShipmentLeg[]
   completedAt?: string | null
   createdAt?: string
@@ -619,14 +623,75 @@ export interface NearbyTruck {
   liveLocation: LiveLocation
 }
 
+export interface ShippingLineProfile {
+  id: string
+  userId: string
+  organizationId: string
+  companyName: string
+  licenseNo: string
+  ceoNationalIdFile?: string
+  licenseFile?: string
+  status: ApprovalStatus
+  rejectionReason?: string
+  isFleetManager?: boolean
+  fleet?: FleetProfile | null
+}
+
 export interface MemberProfileResponse {
-  type: 'driver' | 'fleet' | 'importer' | 'truckOwner' | 'corporate'
+  type: 'driver' | 'fleet' | 'importer' | 'truckOwner' | 'corporate' | 'shippingLine'
   profile:
     | DriverProfile
     | FleetProfile
     | ImporterProfile
     | TruckOwnerProfile
     | CorporateCustomerProfile
+    | ShippingLineProfile
+}
+
+export interface ShippingLineSummary {
+  atPort: number
+  releasesWaiting: number
+  deliveriesWaiting: number
+  demurrageRisk: number
+}
+
+export interface ContainerRelease {
+  id: string
+  shipmentId: string
+  containerId: string
+  status: 'PENDING' | 'RELEASED' | 'HELD'
+  holdReason?: string | null
+  container?: {
+    id: string
+    containerNumber: string
+    sealNumber?: string | null
+    status?: string
+  } | null
+  shipmentStatus?: string | null
+}
+
+export interface ContainerDelivery {
+  id: string
+  shipmentId: string
+  status: 'PENDING' | 'CONFIRMED' | 'REJECTED'
+  rejectionReason?: string | null
+  container?: {
+    id: string
+    containerNumber: string
+    sealNumber?: string | null
+  } | null
+  shipment?: Shipment | null
+}
+
+export interface ShippingLineApplication {
+  id: string
+  companyName: string
+  licenseNo: string
+  status: ApprovalStatus
+  rejectionReason?: string
+  organizationId?: { id?: string; name?: string } | string
+  documents: { key: string; label: string; url: string }[]
+  user?: { id: string; fullName: string; email: string; phone?: string } | null
 }
 
 export interface Pricing {

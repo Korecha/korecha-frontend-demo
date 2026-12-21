@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listFleetTrucks, reviewFleetTruck, setFleetTruckAvailability } from '../../api/fleet'
-import { isApproved, useAuth } from '../../auth/AuthContext'
+import { getFleetProfile, isApproved, useAuth } from '../../auth/AuthContext'
 import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -14,7 +14,7 @@ import {
   Th,
 } from '../../components/ui/Table'
 import { refName } from '../../utils/format'
-import type { FleetProfile, Truck } from '../../types'
+import type { Truck } from '../../types'
 
 export function FleetTrucksPage() {
   const { memberProfile } = useAuth()
@@ -23,8 +23,7 @@ export function FleetTrucksPage() {
   const [error, setError] = useState('')
   const [togglingId, setTogglingId] = useState<string | null>(null)
   const approved = isApproved(memberProfile)
-  const fleetProfile =
-    memberProfile?.type === 'fleet' ? (memberProfile.profile as FleetProfile) : null
+  const fleetProfile = getFleetProfile(memberProfile)
   const canToggleAvailability =
     !fleetProfile?.staff || fleetProfile.staff.canToggleTruckAvailability
 

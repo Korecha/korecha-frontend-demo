@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { fleetPortalBase } from '../../utils/fleetPortal'
 import { listFleetShipments } from '../../api/fleet'
 import { isApproved, useAuth } from '../../auth/AuthContext'
 import { Alert } from '../../components/ui/Alert'
@@ -17,6 +18,7 @@ function jobOf(shipment: Shipment): Job | null {
 
 export function FleetShipmentsPage() {
   const { memberProfile } = useAuth()
+  const fleetBase = fleetPortalBase(useLocation().pathname)
   const approved = isApproved(memberProfile)
   const [shipments, setShipments] = useState<Shipment[]>([])
   const [loading, setLoading] = useState(true)
@@ -77,7 +79,7 @@ export function FleetShipmentsPage() {
                     <Td>{shipment.legs?.length || 1}</Td>
                     <Td><Badge status={shipment.status} /></Td>
                     <Td>
-                      <Link to={`/fleet/shipments/${shipment.id}`} className="text-sm font-semibold text-korecha-primary hover:underline">
+                      <Link to={`${fleetBase}/shipments/${shipment.id}`} className="text-sm font-semibold text-korecha-primary hover:underline">
                         Manage
                       </Link>
                     </Td>

@@ -74,6 +74,16 @@ import { DriverJobsPage } from '../pages/driver/DriverJobsPage'
 import { DriverJobDetailPage } from '../pages/driver/DriverJobDetailPage'
 import { OrgItemTypesPage } from '../pages/org/OrgItemTypesPage'
 import { OrgGateEntrancesPage } from '../pages/org/OrgGateEntrancesPage'
+import { ShippingLineLayout } from '../components/layout/ShippingLineLayout'
+import { RegisterShippingLinePage } from '../pages/register/RegisterShippingLinePage'
+import { ShippingLineHomePage } from '../pages/shippingLine/ShippingLineHomePage'
+import { ShippingLineStatusPage } from '../pages/shippingLine/ShippingLineStatusPage'
+import { ShippingLineVerificationPage } from '../pages/shippingLine/ShippingLineVerificationPage'
+import { ShippingLineContainersPage } from '../pages/shippingLine/ShippingLineContainersPage'
+import { ShippingLineContainerDetailPage } from '../pages/shippingLine/ShippingLineContainerDetailPage'
+import { ShippingLineBulkUploadPage } from '../pages/shippingLine/ShippingLineBulkUploadPage'
+import { ShippingLineShipmentsPage } from '../pages/shippingLine/ShippingLineShipmentsPage'
+import { ShippingLineShipmentDetailPage } from '../pages/shippingLine/ShippingLineShipmentDetailPage'
 
 function HomeRedirect() {
   return <Navigate to="/login" replace />
@@ -92,6 +102,7 @@ export function AppRoutes() {
           <Route path="/register/exporter" element={<RegisterExporterPage />} />
           <Route path="/register/truck-owner" element={<RegisterTruckOwnerPage />} />
           <Route path="/register/corporate" element={<RegisterCorporateCustomerPage />} />
+          <Route path="/register/shipping-line" element={<RegisterShippingLinePage />} />
           <Route
             path="/admin"
             element={
@@ -220,6 +231,32 @@ export function AppRoutes() {
             <Route path="loads" element={<CorporateLoadPostingsPage />} />
             <Route path="loads/new" element={<CorporatePostLoadPage />} />
             <Route path="loads/:id" element={<CorporateLoadPostingDetailPage />} />
+          </Route>
+          <Route
+            path="/shipping-line"
+            element={
+              <ProtectedRoute roles={['SHIPPING_LINE']}>
+                <ShippingLineLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<ShippingLineHomePage />} />
+            <Route path="status" element={<ShippingLineStatusPage />} />
+            <Route path="verification" element={<ShippingLineVerificationPage />} />
+            <Route path="containers" element={<ShippingLineContainersPage />} />
+            <Route path="containers/upload" element={<ShippingLineBulkUploadPage />} />
+            <Route path="containers/:id" element={<ShippingLineContainerDetailPage />} />
+            <Route path="shipments" element={<ShippingLineShipmentsPage />} />
+            <Route path="shipments/:id" element={<ShippingLineShipmentDetailPage />} />
+            <Route path="fleet" element={<FleetDashboardPage />} />
+            <Route path="fleet/match-offers" element={<FleetMatchOffersPage />} />
+            <Route path="fleet/shipments" element={<FleetShipmentsPage />} />
+            <Route path="fleet/shipments/:id" element={<FleetShipmentDetailPage />} />
+            <Route path="fleet/dispatch" element={<FleetDispatchPage />} />
+            <Route path="fleet/availability" element={<FleetAvailabilityPage />} />
+            <Route path="fleet/drivers" element={<FleetDriversPage />} />
+            <Route path="fleet/trucks" element={<FleetTrucksPage />} />
+            <Route path="fleet/containers" element={<FleetContainersPage />} />
           </Route>
           <Route path="*" element={<HomeRedirect />} />
         </Routes>

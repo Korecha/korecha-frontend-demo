@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { fleetPortalBase } from '../../utils/fleetPortal'
 import { listFleetContainerStatus } from '../../api/fleet'
 import { isApproved, useAuth } from '../../auth/AuthContext'
 import { Alert } from '../../components/ui/Alert'
@@ -26,6 +27,7 @@ function jobOf(shipment: Shipment): Job | null {
 // KAN-43/71: view-only tab — no create/edit/delete controls, per ticket requirement.
 export function FleetContainersPage() {
   const { memberProfile } = useAuth()
+  const fleetBase = fleetPortalBase(useLocation().pathname)
   const approved = isApproved(memberProfile)
   const [shipments, setShipments] = useState<Shipment[]>([])
   const [loading, setLoading] = useState(true)
@@ -92,7 +94,7 @@ export function FleetContainersPage() {
                     </Td>
                     <Td>
                       <Link
-                        to={`/fleet/shipments/${shipment.id}`}
+                        to={`${fleetBase}/shipments/${shipment.id}`}
                         className="text-sm font-semibold text-korecha-primary hover:underline"
                       >
                         {job ? `${refName(job.itemTypeId)} × ${job.quantity}` : 'Shipment'}

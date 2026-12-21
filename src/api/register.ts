@@ -44,6 +44,15 @@ export async function registerExporter(form: FormData) {
   return res
 }
 
+export async function registerShippingLine(form: FormData) {
+  const res = await api<RegisterResponse>('/api/auth/register/shipping-line', {
+    method: 'POST',
+    body: form,
+  })
+  setToken(res.token)
+  return res
+}
+
 export async function registerFleet(form: FormData) {
   const res = await api<RegisterResponse>('/api/auth/register/fleet', {
     method: 'POST',
