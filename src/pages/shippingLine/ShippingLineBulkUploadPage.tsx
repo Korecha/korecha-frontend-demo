@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { bulkUploadShippingLineContainers } from '../../api/shippingLine'
+import { isApproved, useAuth } from '../../auth/AuthContext'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -10,13 +11,19 @@ const TEMPLATE =
   'MSKU1234567,FORTY_FT,DRY,AT_PORT,Port of Djibouti,MSK,SEAL-1,2026-12-30\n'
 
 export function ShippingLineBulkUploadPage() {
+  const { memberProfile } = useAuth()
+  const approved = isApproved(memberProfile)
   const [error, setError] = useState('')
   const [result, setResult] = useState<{ created: number; failed: { row: number; error: string }[] } | null>(null)
 
   return (
     <div>
       <PageHeader title="Bulk upload" description="CSV rows are stored on this shipping line only." />
+      {!approved && (
+        <Alert variant="warning">Bulk upload stays closed until a platform admin approves this account.</Alert>
+      )}
       {error && <Alert>{error}</Alert>}
+      {approved && (
       <Card>
         <Button
           variant="secondary"
@@ -50,6 +57,7 @@ export function ShippingLineBulkUploadPage() {
           </p>
         )}
       </Card>
+      )}
     </div>
   )
 }

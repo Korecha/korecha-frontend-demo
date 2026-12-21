@@ -64,14 +64,19 @@ export function ShippingLineContainersPage() {
         title="Containers"
         description="Containers owned by this shipping line."
         action={
-          <div className="flex gap-2">
-            <LinkButton to="/shipping-line/containers/upload" variant="secondary">
-              Bulk upload
-            </LinkButton>
-            <Button onClick={() => setOpen(true)}>Add container</Button>
-          </div>
+          approved ? (
+            <div className="flex gap-2">
+              <LinkButton to="/shipping-line/containers/upload" variant="secondary">
+                Bulk upload
+              </LinkButton>
+              <Button onClick={() => setOpen(true)}>Add container</Button>
+            </div>
+          ) : undefined
         }
       />
+      {!approved && (
+        <Alert variant="warning">Container changes stay closed until a platform admin approves this account.</Alert>
+      )}
       {error && <Alert>{error}</Alert>}
       <TableWrapper>
         <Table>
